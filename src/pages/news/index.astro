@@ -1,0 +1,196 @@
+---
+import { getCollection } from 'astro:content';
+import RankingLayout from '../../layouts/RankingLayout.astro';
+import { TOOLBOX_ITEMS } from '../../data/site';
+
+const posts = (await getCollection('news', ({ data }) => !data.draft)).sort((a, b) =>
+  b.data.publishedAt.localeCompare(a.data.publishedAt)
+);
+
+const categories = ['全部', '选购指南', '客户端教程', '行业动态', '资料更新'];
+---
+
+<RankingLayout
+  title="2026科学上网指南与机场资讯 — 专线架构、不限时套餐、AI/流媒体与外贸专题 | 机场榜单"
+  description="汇集22篇差异化长尾专题文章：付费稳定机场选购、IPLC/IEPL晚高峰专线、便宜月付/永久不限时套餐、Clash/小火箭/Sing-box一键导入、ChatGPT/Netflix 4K解锁、外贸海外办公与防跑路核验。"
+  heading="资讯、选购指南与客户端教程"
+  subtitle="涵盖 2026 机场选购指标、月付/年付套餐对比、线路技术详解、Windows/iOS 客户端订阅配置与故障排查。"
+  canonicalPath="/news/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '资讯', href: '/news/' },
+  ]}
+>
+  <Fragment slot="hero-meta">
+    <a href="/rss.xml" class="btn btn-secondary btn-sm">RSS 订阅</a>
+  </Fragment>
+
+  <section class="news-section">
+    <div class="news-filter-bar" data-news-filters>
+      {categories.map((cat, idx) => (
+        <button type="button" class={`nf-chip ${idx === 0 ? 'is-active' : ''}`} data-news-cat={cat}>
+          {cat}
+        </button>
+      ))}
+    </div>
+
+    <div class="grid-2">
+      {posts.map((post) => (
+        <article class="card card-pad post-card" data-post-cat={post.data.category}>
+          <div class="post-meta">
+            <span class="badge badge-brand">{post.data.category}</span>
+            <span class="tabular post-date">{post.data.publishedAt}</span>
+          </div>
+          <h3>
+            <a href={`/news/${post.id}/`}>{post.data.title}</a>
+          </h3>
+          <p>{post.data.description}</p>
+          <div class="post-foot">
+            <div class="post-tags">
+              {post.data.tags.slice(0, 3).map((tag) => (
+                <span class="badge badge-muted">{tag}</span>
+              ))}
+            </div>
+            <a href={`/news/${post.id}/`} class="post-link">阅读全文 →</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="news-section">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">TOOLBOX ROADMAP</span>
+        <h2 class="section-title">网络工具箱栏目规划</h2>
+        <p class="section-desc">实用诊断工具栏目入口说明，后续按可用性逐步上线。</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      {TOOLBOX_ITEMS.map((tool) => (
+        <div class="card card-pad" id={`toolbox-${tool.id}`}>
+          <div class="post-meta">
+            <h3 style="margin:0;font-size:16px;">{tool.title}</h3>
+            <span class="badge badge-muted">{tool.status}</span>
+          </div>
+          <p class="tool-desc">{tool.description}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</RankingLayout>
+
+<script>
+  const bar = document.querySelector('[data-news-filters]');
+  if (bar) {
+    const chips = bar.querySelectorAll<HTMLButtonElement>('[data-news-cat]');
+    const cards = document.querySelectorAll<HTMLElement>('[data-post-cat]');
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const selected = chip.dataset.newsCat || '全部';
+        chips.forEach((c) => c.classList.toggle('is-active', c === chip));
+        cards.forEach((card) => {
+          card.style.display = selected === '全部' || card.dataset.postCat === selected ? '' : 'none';
+        });
+      });
+    });
+  }
+</script>
+
+<style>
+  .news-section {
+    margin-bottom: 32px;
+  }
+
+  .news-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .nf-chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: #ffffff;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .nf-chip.is-active,
+  .nf-chip:hover {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #ffffff;
+  }
+
+  .post-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .post-date {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .post-card h3 {
+    margin: 0;
+    font-size: 16.5px;
+    line-height: 1.4;
+  }
+
+  .post-card h3 a {
+    color: var(--text-primary);
+  }
+
+  .post-card h3 a:hover {
+    color: var(--brand-primary);
+  }
+
+  .post-card p,
+  .tool-desc {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .tool-desc {
+    margin-top: 8px;
+  }
+
+  .post-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .post-link {
+    font-size: 13px;
+    font-weight: 600;
+  }
+</style>

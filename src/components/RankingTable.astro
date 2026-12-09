@@ -1,0 +1,37 @@
+---
+import RankingRow from './RankingRow.astro';
+import type { AirportRecord } from '../data/airports';
+
+interface Props {
+  airports: AirportRecord[];
+  variant?: 'compact' | 'full';
+  tableId?: string;
+}
+
+const { airports, variant = 'compact', tableId = 'ranking-table' } = Astro.props;
+---
+
+<div class="table-wrap">
+  <table class="data-table" id={tableId}>
+    <thead>
+      <tr>
+        <th style="width: 64px;">顺位</th>
+        <th>机场品牌与线路</th>
+        <th style="width: 170px;">月付价格与优惠码</th>
+        <th>套餐摘要</th>
+        {variant === 'full' && (
+          <>
+            <th style="width: 150px;">协议类型</th>
+            <th style="width: 180px;">主流客户端</th>
+          </>
+        )}
+        <th style="width: 154px;">注册与详情</th>
+      </tr>
+    </thead>
+    <tbody data-ranking-tbody>
+      {airports.map((airport) => (
+        <RankingRow airport={airport} variant={variant} />
+      ))}
+    </tbody>
+  </table>
+</div>

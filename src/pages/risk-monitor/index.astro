@@ -1,0 +1,230 @@
+---
+import RankingLayout from '../../layouts/RankingLayout.astro';
+import AirportLogo from '../../components/AirportLogo.astro';
+import { getFixedOrderRankings } from '../../data/rankings';
+import { SITE_CONFIG } from '../../data/site';
+
+const allAirports = getFixedOrderRankings();
+
+const verifiedNotices = [
+  {
+    brand: '极连云',
+    slug: 'jilianyun',
+    category: '退款与地区提示',
+    note: '公开资料明确标注不接受退款服务，并提醒福建、新疆地区用户在下单前谨慎评估，建议先选 ¥18 基础月付验证。',
+    date: '2026-12-09',
+  },
+  {
+    brand: '光年梯',
+    slug: 'guangnianti',
+    category: '退款规则提示',
+    note: '公开资料明确标注不提供退款服务且无免费试用，建议新用户先从 ¥18 入门版月付起步。',
+    date: '2026-12-09',
+  },
+  {
+    brand: '大佬云',
+    slug: 'dalaoyun',
+    category: '域名安全提示',
+    note: '公开资料提醒存在同名高仿钓鱼站点风险，建议仅通过本站核验后的官方入口访问注册。',
+    date: '2026-12-09',
+  },
+  {
+    brand: '榴莲云',
+    slug: 'liulianyun',
+    category: '入口协议说明',
+    note: '官方原始分配入口为 http:// 协议，实测访问会自动升级跳转至 HTTPS 注册面板并保留邀请码；注册时建议使用独立随机密码。',
+    date: '2026-12-09',
+  },
+];
+---
+
+<RankingLayout
+  title="机场风险观察 — 12 家官方入口可达性、域名安全与售后规则记录 | 机场榜单"
+  description="基于核验依据追踪 12 家机场品牌的官网注册入口可达性、邀请码透传状态、退款政策与安全提示，不虚构风险事件。"
+  heading="风险观察与入口核验"
+  subtitle="坚持证据驱动原则：如实记录 12 家机场官方入口可达性、已公开退款规则与域名安全提示，不编造无依据的风险事件。"
+  canonicalPath="/risk-monitor/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '风险观察', href: '/risk-monitor/' },
+  ]}
+>
+  <Fragment slot="hero-meta">
+    <div class="hero-stat-pill">
+      <span>入口可达</span>
+      <strong class="tabular">12 / 12 正常</strong>
+    </div>
+    <div class="hero-stat-pill">
+      <span>最近核验</span>
+      <strong class="tabular">{SITE_CONFIG.lastUpdated}</strong>
+    </div>
+  </Fragment>
+
+  <!-- 1. 重要公告与已核实注意事项 -->
+  <section id="records" class="risk-section">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">VERIFIED NOTICES</span>
+        <h2 class="section-title">已核实的售后与安全注意事项</h2>
+        <p class="section-desc">以下均为品牌公开资料与入口实测中确认的购前重要提示，不代表服务异常或跑路。</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      {verifiedNotices.map((item) => (
+        <article class="card card-pad notice-card">
+          <div class="notice-head">
+            <a href={`/airports/${item.slug}/`}><strong>{item.brand}</strong></a>
+            <span class="badge badge-warn">{item.category}</span>
+          </div>
+          <p>{item.note}</p>
+          <span class="tabular notice-date">核验日期：{item.date}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 2. 12 家官方注册入口可达性核验表 -->
+  <section id="domains" class="risk-section">
+    <div class="section-head" id="snapshots">
+      <div>
+        <span class="section-eyebrow">ENDPOINT VERIFICATION</span>
+        <h2 class="section-title">12 家官方注册入口实测状态表</h2>
+        <p class="section-desc">2026-12-09 逐一通过浏览器实测：全部 12 家入口均返回 HTTP 200 并正常跳转、自动预填邀请码。</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 58px;">顺位</th>
+            <th>机场品牌</th>
+            <th>入口状态</th>
+            <th>邀请码核验</th>
+            <th>退款与试用规则</th>
+            <th style="width: 112px;">核验日期</th>
+          </tr>
+        </thead>
+        <tbody>
+          {allAirports.map((brand) => (
+            <tr>
+              <td class="tabular"><span class={`rank-num ${brand.rank <= 3 ? `top-${brand.rank}` : ''}`}>{String(brand.rank).padStart(2, '0')}</span></td>
+              <td>
+                <a href={brand.reportUrl} class="risk-brand-cell">
+                  <AirportLogo name={brand.name} logo={brand.logo} size={26} />
+                  <strong>{brand.name}</strong>
+                </a>
+              </td>
+              <td><span class="badge badge-ok">HTTP 200 · 正常跳转</span></td>
+              <td><span class="badge badge-brand">邀请码保留</span></td>
+              <td class="policy-td">{brand.refundPolicy ?? '以官网条款为准'}</td>
+              <td class="tabular">{brand.updatedAt}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. 风险判定原则 -->
+  <section class="risk-policy card card-pad" id="updates">
+    <h2>风险观察执行原则</h2>
+    <div class="grid-3 policy-grid">
+      <div>
+        <span class="badge badge-warn">证据优先</span>
+        <p>所有异常提示必须具备明确核验时间与依据，不虚构投诉统计、不生成无依据风险分。</p>
+      </div>
+      <div>
+        <span class="badge badge-info">不草率定性</span>
+        <p>单次域名访问失败可能由域名更换或局部线路波动引起，不据此直接定性服务中断或跑路。</p>
+      </div>
+      <div>
+        <span class="badge badge-muted">持续复核留痕</span>
+        <p>后续如出现套餐规则调整、官方停服公告或长期不可访问情况，将按时间线在此留痕披露。</p>
+      </div>
+    </div>
+  </section>
+</RankingLayout>
+
+<style>
+  .hero-stat-pill {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    min-width: 118px;
+  }
+
+  .hero-stat-pill span {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .hero-stat-pill strong {
+    font-size: 14.5px;
+    color: #ffffff;
+    margin-top: 2px;
+  }
+
+  .risk-section {
+    margin-bottom: 28px;
+  }
+
+  .notice-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .notice-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .notice-head a {
+    color: var(--text-primary);
+    font-size: 15.5px;
+  }
+
+  .notice-card p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    flex: 1;
+  }
+
+  .notice-date {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .risk-brand-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+  }
+
+  .policy-td {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .risk-policy h2 {
+    margin: 0 0 14px;
+    font-size: 17px;
+  }
+
+  .policy-grid p {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+</style>

@@ -1,0 +1,182 @@
+---
+import { FOOTER_LINKS, SITE_CONFIG } from '../data/site';
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand">
+          <img src="/logos/brand-mark.svg" alt="机场榜单 Logo" width="36" height="36" />
+          <div>
+            <div class="footer-brand-zh">{SITE_CONFIG.brandZh}</div>
+            <div class="footer-brand-en">{SITE_CONFIG.brandEn} · {SITE_CONFIG.domain}</div>
+          </div>
+        </a>
+        <p class="footer-desc">
+          专注机场推荐、机场排行榜、品牌资料整理、套餐价格对比与风险观察的中文榜单门户。坚持数据清晰、资料可查、不虚构指标的原则。
+        </p>
+        <div class="footer-meta">
+          <span class="badge badge-muted">{SITE_CONFIG.phase}</span>
+          <span class="badge badge-muted">
+            {SITE_CONFIG.indexable ? '生产索引已启用' : '开发环境 noindex'}
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">机场排行</h3>
+        <ul class="footer-links">
+          {FOOTER_LINKS.rankings.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">资料与报告</h3>
+        <ul class="footer-links">
+          {FOOTER_LINKS.database.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">方法与说明</h3>
+        <ul class="footer-links">
+          {FOOTER_LINKS.methodology.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-disclaimer">
+        免责声明：本站仅提供机场品牌公开资料整理、套餐参数对比与风险信息记录，不提供代理服务本身。所有状态与观察记录均标注数据来源与更新时间，选购前请结合自身合规需求与实际网络环境独立判断。
+      </p>
+      <div class="footer-copyright">
+        <span>© {currentYear} {SITE_CONFIG.brandZh} ({SITE_CONFIG.brandEn}) · {SITE_CONFIG.domain}</span>
+        <span>联系邮箱：{SITE_CONFIG.contactEmail}</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--bg-subtle);
+    border-top: 1px solid var(--border-subtle);
+    padding: 44px 0 28px;
+    margin-top: 48px;
+    color: var(--text-secondary);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 32px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-primary);
+  }
+
+  .footer-brand-zh {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .footer-brand-en {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .footer-desc {
+    margin: 12px 0 14px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-muted);
+    max-width: 400px;
+  }
+
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .footer-heading {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .footer-links a {
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+
+  .footer-links a:hover {
+    color: var(--brand-primary);
+  }
+
+  .footer-bottom {
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-disclaimer {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .footer-copyright {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer-brand-col {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+  }
+</style>

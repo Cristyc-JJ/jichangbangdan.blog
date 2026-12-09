@@ -1,0 +1,166 @@
+---
+export interface FaqEntry {
+  category?: string;
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: readonly FaqEntry[];
+  showCategories?: boolean;
+}
+
+const { items, showCategories = true } = Astro.props;
+const categories = showCategories
+  ? ['全部', ...Array.from(new Set(items.map((i) => i.category).filter(Boolean) as string[]))]
+  : [];
+---
+
+<div class="faq-block" data-faq-root>
+  {showCategories && categories.length > 1 && (
+    <div class="faq-tabs" role="tablist" aria-label="FAQ 分类">
+      {categories.map((cat, idx) => (
+        <button
+          type="button"
+          class={`faq-tab ${idx === 0 ? 'is-active' : ''}`}
+          data-faq-cat={cat}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+        >
+          {cat}
+        </button>
+      ))}
+    </div>
+  )}
+
+  <div class="faq-list">
+    {items.map((item, idx) => (
+      <details class="faq-item card" open={idx === 0} data-item-cat={item.category ?? '全部'}>
+        <summary class="faq-summary">
+          <span class="faq-q-mark">Q</span>
+          <span class="faq-question">{item.question}</span>
+          {item.category && <span class="badge badge-muted faq-cat-pill">{item.category}</span>}
+        </summary>
+        <div class="faq-answer">
+          <p>{item.answer}</p>
+        </div>
+      </details>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-faq-root]').forEach((root) => {
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[data-faq-cat]');
+    const items = root.querySelectorAll<HTMLElement>('[data-item-cat]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const selected = tab.dataset.faqCat || '全部';
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        items.forEach((el) => {
+          const match = selected === '全部' || el.dataset.itemCat === selected;
+          el.style.display = match ? '' : 'none';
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .faq-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .faq-tab {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .faq-tab.is-active,
+  .faq-tab:hover {
+    background: var(--brand-primary);
+    color: #ffffff;
+    border-color: var(--brand-primary);
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .faq-item {
+    overflow: hidden;
+  }
+
+  .faq-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text-primary);
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-q-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--brand-accent-soft);
+    color: var(--brand-primary);
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .faq-question {
+    flex: 1;
+  }
+
+  .faq-cat-pill {
+    flex-shrink: 0;
+  }
+
+  .faq-answer {
+    padding: 0 16px 16px 50px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .faq-answer p {
+    margin: 0;
+  }
+
+  @media (max-width: 600px) {
+    .faq-cat-pill {
+      display: none;
+    }
+    .faq-answer {
+      padding: 0 16px 14px 16px;
+    }
+  }
+</style>

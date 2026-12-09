@@ -1,0 +1,649 @@
+---
+import RankingLayout from '../../layouts/RankingLayout.astro';
+import FilterPanel from '../../components/FilterPanel.astro';
+import RankingTable from '../../components/RankingTable.astro';
+import AirportLogo from '../../components/AirportLogo.astro';
+import { getFixedOrderRankings } from '../../data/rankings';
+import { SITE_CONFIG } from '../../data/site';
+
+const allAirports = getFixedOrderRankings();
+const primaryBrand = allAirports[0];
+const secondBrand = allAirports[1];
+const thirdBrand = allAirports[2];
+const serializedAirports = JSON.stringify(allAirports);
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '机场排行榜（12家品牌）',
+  description: '机场推荐排行榜：边缘节点、极连云、光年梯等 12 家机场品牌套餐、线路、客户端与官方注册入口汇总',
+  numberOfItems: allAirports.length,
+  itemListElement: allAirports.map((item) => ({
+    '@type': 'ListItem',
+    position: item.rank,
+    name: `${item.name}（${item.englishName}）`,
+    url: `${SITE_CONFIG.url}${item.reportUrl}`,
+  })),
+};
+---
+
+<RankingLayout
+  title="2026机场排行榜与梯子排行 — IPLC/IEPL专线、月付性价比与客户端多维筛选 | 机场榜单"
+  description="按固定顺位展示边缘节点、极连云、光年梯等12家稳定高速机场，支持按IPLC/IEPL/BGP专线、Clash/Shadowrocket/Sing-box客户端、ChatGPT/Netflix及月付/不限时套餐多维筛选。"
+  heading="机场排行榜"
+  subtitle="完整收录 12 家机场品牌资料，严格按固定顺位展示（展示顺序不等于已完成独立性能实测），支持多维筛选与快速注册。"
+  canonicalPath="/rankings/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '机场排行', href: '/rankings/' },
+  ]}
+  jsonLd={itemListSchema}
+>
+  <Fragment slot="hero-meta">
+    <div class="hero-stat-pill">
+      <span>收录品牌</span>
+      <strong class="tabular">{allAirports.length} 家</strong>
+    </div>
+    <div class="hero-stat-pill">
+      <span>排序方式</span>
+      <strong>固定顺位 01–12</strong>
+    </div>
+    <div class="hero-stat-pill">
+      <span>更新时间</span>
+      <strong class="tabular">{SITE_CONFIG.lastUpdated}</strong>
+    </div>
+  </Fragment>
+
+  <!-- 榜首第一主推：边缘节点 -->
+  {primaryBrand && (
+    <section class="top1-showcase card">
+      <div class="top1-head">
+        <div class="top1-brand">
+          <span class="rank-num top-1">01</span>
+          <AirportLogo name={primaryBrand.name} logo={primaryBrand.logo} size={52} />
+          <div>
+            <div class="top1-title-line">
+              <h2><a href={primaryBrand.reportUrl}>{primaryBrand.name}</a> <span class="en-tag">{primaryBrand.englishName}</span></h2>
+              <span class="badge badge-brand">榜首第一主推</span>
+            </div>
+            <p class="top1-tagline">{primaryBrand.tagline}</p>
+          </div>
+        </div>
+        <div class="top1-cta-col">
+          <div class="top1-price tabular">{primaryBrand.pricing.displayText}</div>
+          {primaryBrand.couponCode && (
+            <div class="top1-coupon">8 折优惠码：<code>{primaryBrand.couponCode}</code></div>
+          )}
+        </div>
+      </div>
+
+      <p class="top1-desc">{primaryBrand.description}</p>
+
+      <div class="top1-specs">
+        <div><span>套餐摘要</span><strong>{primaryBrand.pricing.planSummary}</strong></div>
+        <div><span>线路与节点</span><strong>{primaryBrand.routes.join(' / ')} · {primaryBrand.nodeCount}</strong></div>
+        <div><span>协议与客户端</span><strong>{primaryBrand.protocols.join(' / ')} · {primaryBrand.clients.slice(0, 3).join('、')}</strong></div>
+        <div><span>设备限制</span><strong>{primaryBrand.deviceLimit}</strong></div>
+      </div>
+
+      <div class="top1-actions">
+        <a href={primaryBrand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          立即注册边缘节点
+        </a>
+        <a href={primaryBrand.reportUrl} class="btn btn-secondary">查看品牌详情</a>
+        <a href={`${primaryBrand.reportUrl}#plans`} class="btn btn-ghost">查看套餐表</a>
+        <a href={`${primaryBrand.reportUrl}#routes`} class="btn btn-ghost">了解线路</a>
+      </div>
+    </section>
+  )}
+
+  <!-- 第二推荐（极连云）& 第三推荐（光年梯） -->
+  <section class="grid-2 top23-grid">
+    {[secondBrand, thirdBrand].filter(Boolean).map((brand) => (
+      <article class="card card-pad top23-card">
+        <div class="top23-head">
+          <div class="top23-id">
+            <span class={`rank-num top-${brand.rank}`}>{String(brand.rank).padStart(2, '0')}</span>
+            <AirportLogo name={brand.name} logo={brand.logo} size={42} />
+            <div>
+              <h3><a href={brand.reportUrl}>{brand.name}</a> <span class="en-tag">{brand.englishName}</span></h3>
+              <span class="badge badge-info">{brand.rank === 2 ? '第二推荐' : '第三推荐'}</span>
+            </div>
+          </div>
+          <div class="top23-price tabular">
+            <strong>{brand.pricing.displayText}</strong>
+            {brand.couponCode && <span>码：<code>{brand.couponCode}</code></span>}
+          </div>
+        </div>
+        <p class="top23-desc">{brand.description}</p>
+        <div class="top23-meta">
+          <span><strong>线路：</strong>{brand.routes.join(' + ')}</span>
+          <span><strong>套餐：</strong>{brand.pricing.planSummary}</span>
+        </div>
+        <div class="top23-actions">
+          <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">立即注册</a>
+          <a href={brand.reportUrl} class="btn btn-secondary btn-sm">品牌详情</a>
+          <a href={`${brand.reportUrl}#plans`} class="btn btn-ghost btn-sm">查看套餐</a>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <!-- 多维筛选与完整 12 家排行表（严格固定顺位 01–12） -->
+  <FilterPanel />
+
+  <RankingTable airports={allAirports} variant="full" tableId="full-ranking-table" />
+
+  <div class="rankings-foot-note card card-pad">
+    <h3>榜单顺序与筛选说明</h3>
+    <p>
+      1. 全部 12 家品牌严格遵循固定顺位（01 边缘节点至 12 神行加速）展示，筛选仅过滤符合条件的品牌，不会自动打乱原有顺位。<br />
+      2. 榜单展示顺序不等于已完成独立性能实测；AI 与流媒体信息来源于品牌公开资料整理。
+    </p>
+  </div>
+
+  <script type="application/json" id="airports-dataset" set:html={serializedAirports} />
+</RankingLayout>
+
+<script>
+  interface AirportItem {
+    rank: number;
+    tier: string;
+    name: string;
+    englishName: string;
+    logo: string;
+    description: string;
+    registrationUrl: string;
+    couponCode?: string;
+    pricing: { displayText: string; planSummary: string };
+    routes: string[];
+    lineTypes: string[];
+    protocols: string[];
+    nodeCount?: string;
+    regions: string[];
+    clients: string[];
+    streaming: string[];
+    aiCompatibility: string[];
+    planTypes: string[];
+    deviceLimit?: string;
+    tags: string[];
+    reportUrl: string;
+    boards: string[];
+  }
+
+  const datasetEl = document.getElementById('airports-dataset');
+  const airports: AirportItem[] = datasetEl?.textContent ? JSON.parse(datasetEl.textContent) : [];
+
+  const panel = document.querySelector<HTMLElement>('[data-filter-panel]');
+  const tbody = document.querySelector<HTMLElement>('[data-ranking-tbody]');
+  const searchInput = panel?.querySelector<HTMLInputElement>('[data-filter-search]');
+  const resultCountEl = panel?.querySelector<HTMLElement>('[data-result-count]');
+  const activeCountEl = panel?.querySelector<HTMLElement>('[data-active-count]');
+  const activeTagsEl = panel?.querySelector<HTMLElement>('[data-active-tags]');
+  const resetBtn = panel?.querySelector<HTMLButtonElement>('[data-filter-reset]');
+  const boardTabs = panel?.querySelectorAll<HTMLButtonElement>('[data-board-tab]') ?? [];
+  const filterChips = panel?.querySelectorAll<HTMLButtonElement>('[data-filter-group]') ?? [];
+
+  let currentBoard = 'all';
+  const selectedFilters: Record<string, Set<string>> = {
+    lineTypes: new Set(),
+    protocols: new Set(),
+    clients: new Set(),
+    regions: new Set(),
+    streaming: new Set(),
+    planTypes: new Set(),
+  };
+
+  function readUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('q');
+    const board = params.get('board');
+    if (q && searchInput) searchInput.value = q;
+    if (board && ['all', 'stability', 'value', 'popular', 'new'].includes(board)) {
+      currentBoard = board;
+      boardTabs.forEach((t) => {
+        const active = t.dataset.boardTab === currentBoard;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+    }
+  }
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function render() {
+    const query = (searchInput?.value || '').trim().toLowerCase();
+
+    let activeCount = 0;
+    const pills: string[] = [];
+    if (currentBoard !== 'all') {
+      const tabLabel = Array.from(boardTabs).find((t) => t.dataset.boardTab === currentBoard)?.textContent?.trim();
+      if (tabLabel) pills.push(`榜单：${tabLabel}`);
+    }
+    if (query) {
+      activeCount += 1;
+      pills.push(`关键词：${query}`);
+    }
+    for (const [, set] of Object.entries(selectedFilters)) {
+      set.forEach((val) => {
+        activeCount += 1;
+        pills.push(val);
+      });
+    }
+
+    if (activeCountEl) activeCountEl.textContent = String(activeCount);
+    if (activeTagsEl) {
+      activeTagsEl.innerHTML = pills.map((p) => `<span class="active-pill">${escapeHtml(p)}</span>`).join('');
+    }
+
+    // 严格保持固定顺位 rank 升序，不做自动重排
+    const filtered = airports
+      .filter((item) => {
+        if (currentBoard !== 'all' && !item.boards.includes(currentBoard)) return false;
+        if (query) {
+          const haystack = [
+            item.name,
+            item.englishName,
+            item.description,
+            item.couponCode || '',
+            ...item.routes,
+            ...item.protocols,
+            ...item.regions,
+            ...item.clients,
+            ...item.tags,
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        for (const [key, set] of Object.entries(selectedFilters)) {
+          if (set.size === 0) continue;
+          const field =
+            key === 'streaming'
+              ? [...item.streaming, ...item.aiCompatibility]
+              : ((item[key as keyof AirportItem] as string[] | undefined) || []);
+          const hasAll = Array.from(set).every((v) => field.includes(v));
+          if (!hasAll) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => a.rank - b.rank);
+
+    if (resultCountEl) resultCountEl.textContent = String(filtered.length);
+    if (!tbody) return;
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" style="padding:0;background:#fff;">
+            <div style="padding:32px 20px;text-align:center;">
+              <p style="margin:0 0 6px;font-size:15.5px;font-weight:700;color:var(--text-primary);">暂无同时满足当前筛选条件的机场品牌</p>
+              <p style="margin:0;font-size:13.5px;color:var(--text-muted);">请减少部分筛选标签或点击“重置全部筛选”查看全部 12 家品牌。</p>
+            </div>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((item) => {
+        const rankStr = String(item.rank).padStart(2, '0');
+        const rankCls = item.rank <= 3 ? `top-${item.rank}` : '';
+        const tierBadge =
+          item.tier === 'primary'
+            ? '<span class="badge badge-brand">第一主推</span>'
+            : item.rank === 2
+              ? '<span class="badge badge-info">第二推荐</span>'
+              : item.rank === 3
+                ? '<span class="badge badge-info">第三推荐</span>'
+                : '';
+        const routeTags = item.routes
+          .slice(0, 2)
+          .map((r) => `<span style="font-size:11px;padding:1px 6px;border-radius:4px;background:var(--bg-muted);color:var(--text-secondary);">${escapeHtml(r)}</span>`)
+          .join('');
+        const nodeTag = item.nodeCount
+          ? `<span style="font-size:11px;padding:1px 6px;border-radius:4px;background:var(--bg-muted);color:var(--text-secondary);">${escapeHtml(item.nodeCount)} 节点</span>`
+          : '';
+        const couponHtml = item.couponCode
+          ? `<div style="margin-top:3px;font-size:11.5px;color:var(--text-muted);">优惠码：<code style="padding:1px 5px;border-radius:4px;background:var(--brand-accent-soft);color:var(--brand-primary);font-weight:700;">${escapeHtml(item.couponCode)}</code></div>`
+          : '';
+
+        return `
+          <tr>
+            <td class="tabular"><span class="rank-num ${rankCls}">${rankStr}</span></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img src="${escapeHtml(item.logo)}" alt="${escapeHtml(item.name)} Logo" width="36" height="36" style="border-radius:8px;border:1px solid var(--border-subtle);object-fit:cover;background:#fff;flex-shrink:0;" loading="lazy" />
+                <div>
+                  <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <a href="${escapeHtml(item.reportUrl)}" style="font-weight:700;color:var(--text-primary);font-size:14.5px;">${escapeHtml(item.name)}</a>
+                    <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(item.englishName)}</span>
+                    ${tierBadge}
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">${routeTags}${nodeTag}</div>
+                </div>
+              </div>
+            </td>
+            <td class="tabular">
+              <div style="font-weight:700;color:var(--brand-primary);font-size:13.5px;white-space:nowrap;">${escapeHtml(item.pricing.displayText)}</div>
+              ${couponHtml}
+            </td>
+            <td>
+              <div style="font-size:13px;color:var(--text-secondary);">${escapeHtml(item.pricing.planSummary)}</div>
+              ${item.deviceLimit ? `<div style="margin-top:3px;font-size:11.5px;color:var(--text-muted);">${escapeHtml(item.deviceLimit)}</div>` : ''}
+            </td>
+            <td>${escapeHtml(item.protocols.join(' / '))}</td>
+            <td>${escapeHtml(item.clients.slice(0, 3).join('、'))}</td>
+            <td style="white-space:nowrap;">
+              <div style="display:inline-flex;align-items:center;gap:6px;">
+                <a href="${escapeHtml(item.registrationUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">立即注册</a>
+                <a href="${escapeHtml(item.reportUrl)}" class="btn btn-secondary btn-sm">详情</a>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  boardTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      currentBoard = tab.dataset.boardTab || 'all';
+      boardTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      render();
+    });
+  });
+
+  filterChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const group = chip.dataset.filterGroup;
+      const val = chip.dataset.filterValue;
+      if (!group || !val || !selectedFilters[group]) return;
+      if (selectedFilters[group].has(val)) {
+        selectedFilters[group].delete(val);
+        chip.classList.remove('is-selected');
+        chip.setAttribute('aria-pressed', 'false');
+      } else {
+        selectedFilters[group].add(val);
+        chip.classList.add('is-selected');
+        chip.setAttribute('aria-pressed', 'true');
+      }
+      render();
+    });
+  });
+
+  searchInput?.addEventListener('input', render);
+
+  resetBtn?.addEventListener('click', () => {
+    if (searchInput) searchInput.value = '';
+    currentBoard = 'all';
+    for (const set of Object.values(selectedFilters)) set.clear();
+    filterChips.forEach((c) => {
+      c.classList.remove('is-selected');
+      c.setAttribute('aria-pressed', 'false');
+    });
+    boardTabs.forEach((t, idx) => {
+      t.classList.toggle('is-active', idx === 0);
+      t.setAttribute('aria-selected', String(idx === 0));
+    });
+    render();
+  });
+
+  readUrlParams();
+  render();
+</script>
+
+<style>
+  .hero-stat-pill {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    min-width: 118px;
+  }
+
+  .hero-stat-pill span {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .hero-stat-pill strong {
+    font-size: 14.5px;
+    color: #ffffff;
+    margin-top: 2px;
+  }
+
+  .top1-showcase {
+    padding: 22px;
+    margin-bottom: 18px;
+    border: 1.5px solid var(--brand-accent-border);
+    background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 40%);
+  }
+
+  .top1-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .top1-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .top1-title-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .top1-title-line h2 {
+    margin: 0;
+    font-size: 21px;
+  }
+
+  .top1-title-line h2 a {
+    color: var(--text-primary);
+  }
+
+  .en-tag {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+
+  .top1-tagline {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--brand-primary);
+  }
+
+  .top1-cta-col {
+    text-align: right;
+  }
+
+  .top1-price {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--brand-primary);
+  }
+
+  .top1-coupon {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .top1-coupon code,
+  .top23-price code {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--brand-accent-soft);
+    color: var(--brand-primary);
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+
+  .top1-desc {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  .top1-specs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 14px;
+  }
+
+  .top1-specs span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .top1-specs strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+
+  .top1-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .top23-grid {
+    margin-bottom: 22px;
+  }
+
+  .top23-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .top23-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .top23-id {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .top23-id h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+  }
+
+  .top23-id h3 a {
+    color: var(--text-primary);
+  }
+
+  .top23-price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .top23-price strong {
+    font-size: 14px;
+    color: var(--brand-primary);
+  }
+
+  .top23-desc {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .top23-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  .top23-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .rankings-foot-note {
+    margin-top: 20px;
+  }
+
+  .rankings-foot-note h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+  }
+
+  .rankings-foot-note p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 900px) {
+    .top1-specs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .top1-cta-col {
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .top1-specs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

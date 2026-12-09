@@ -1,0 +1,264 @@
+---
+import { BOARD_TABS, FILTER_GROUPS } from '../data/filters';
+import { SITE_CONFIG } from '../data/site';
+---
+
+<section class="filter-panel card" aria-label="排行榜搜索与多维筛选" data-filter-panel>
+  <div class="board-tabs" role="tablist" aria-label="榜单分类">
+    {BOARD_TABS.map((tab, idx) => (
+      <button
+        type="button"
+        class={`board-tab ${idx === 0 ? 'is-active' : ''}`}
+        data-board-tab={tab.id}
+        role="tab"
+        aria-selected={idx === 0 ? 'true' : 'false'}
+      >
+        {tab.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="filter-toolbar">
+    <div class="filter-search">
+      <label for="ranking-search-input" class="sr-only">搜索机场名称、线路、协议或优惠码</label>
+      <input
+        id="ranking-search-input"
+        type="search"
+        placeholder="搜索机场名称、线路（IPLC/IEPL/BGP）、协议或优惠码..."
+        data-filter-search
+      />
+    </div>
+
+    <div class="filter-controls">
+      <div class="data-date">展示顺序：<strong>固定顺位 01–12</strong></div>
+      <div class="data-date tabular">资料更新：<strong>{SITE_CONFIG.lastUpdated}</strong></div>
+    </div>
+  </div>
+
+  <div class="filter-groups">
+    {FILTER_GROUPS.map((group) => (
+      <div class="filter-row">
+        <span class="filter-row-label">{group.label}</span>
+        <div class="filter-chips">
+          {group.options.map((opt) => (
+            <button
+              type="button"
+              class="filter-chip"
+              data-filter-group={group.key}
+              data-filter-value={opt}
+              aria-pressed="false"
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="filter-footer">
+    <div class="filter-summary">
+      <span>匹配品牌：<strong class="tabular" data-result-count>12</strong> 家</span>
+      <span class="filter-sep">·</span>
+      <span>已选条件：<strong class="tabular" data-active-count>0</strong> 项</span>
+      <div class="active-tags" data-active-tags></div>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" data-filter-reset>重置全部筛选</button>
+  </div>
+</section>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .filter-panel {
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+
+  .board-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .board-tab {
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .board-tab:hover {
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+  }
+
+  .board-tab.is-active {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #ffffff;
+  }
+
+  .filter-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .filter-search {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .filter-search input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+
+  .filter-search input:focus {
+    outline: none;
+    border-color: var(--brand-accent);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+  }
+
+  .filter-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .data-date {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    padding: 7px 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+  }
+
+  .filter-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .filter-row {
+    display: grid;
+    grid-template-columns: 82px 1fr;
+    align-items: start;
+    gap: 10px;
+  }
+
+  .filter-row-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding-top: 5px;
+  }
+
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .filter-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: #ffffff;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .filter-chip:hover {
+    border-color: var(--brand-accent);
+    color: var(--brand-primary);
+  }
+
+  .filter-chip.is-selected {
+    background: var(--brand-accent-soft);
+    border-color: var(--brand-accent);
+    color: var(--brand-primary);
+    font-weight: 600;
+  }
+
+  .filter-footer {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .filter-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .filter-sep {
+    color: var(--border-strong);
+  }
+
+  .active-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .active-tags :global(.active-pill) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--brand-primary);
+    color: #ffffff;
+  }
+
+  @media (max-width: 680px) {
+    .filter-panel {
+      padding: 14px;
+    }
+    .filter-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .filter-row-label {
+      padding-top: 0;
+    }
+  }
+</style>

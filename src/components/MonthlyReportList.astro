@@ -1,0 +1,191 @@
+---
+export interface MonthlyReportSummary {
+  slug: string;
+  title: string;
+  year: number;
+  month: number;
+  period: string;
+  summary: string;
+  publishedAt: string;
+  sampleCount: number | null;
+  tags: string[];
+}
+
+interface Props {
+  reports: MonthlyReportSummary[];
+  compact?: boolean;
+}
+
+const { reports, compact = false } = Astro.props;
+
+const groupedByYear = reports.reduce<Record<number, MonthlyReportSummary[]>>((acc, item) => {
+  (acc[item.year] ??= []).push(item);
+  return acc;
+}, {});
+
+const years = Object.keys(groupedByYear)
+  .map(Number)
+  .sort((a, b) => b - a);
+---
+
+{reports.length === 0 ? (
+  <div class="empty-state">
+    <span class="badge badge-info">月度报告归档框架已就绪</span>
+    <p class="empty-state-title">暂无已发布的正式月度报告</p>
+    <p class="empty-state-desc">
+      本站坚持不伪造历史月报。待首批机场品牌资料核验与首轮周期观察完成后，将按年份与月份归档发布正式月度榜单报告，每份报告均具备独立永久链接。
+    </p>
+    {!compact && (
+      <div class="planned-structure">
+        <span>每期月报标准结构：</span>
+        <span class="badge badge-muted">本月排行榜</span>
+        <span class="badge badge-muted">排名变化</span>
+        <span class="badge badge-muted">新增品牌</span>
+        <span class="badge badge-muted">套餐与价格变化</span>
+        <span class="badge badge-muted">品牌状态与线路变化</span>
+        <span class="badge badge-muted">风险记录</span>
+        <span class="badge badge-muted">月度总结</span>
+      </div>
+    )}
+  </div>
+) : (
+  <div class="report-archive">
+    {years.map((year) => (
+      <div class="year-group">
+        <div class="year-col">
+          <div class="year-label tabular">{year}</div>
+          <div class="year-count tabular">{groupedByYear[year].length} 期报告</div>
+        </div>
+        <div class="year-list">
+          {groupedByYear[year].map((rep) => (
+            <article class="report-row card">
+              <div class="report-month tabular">
+                <strong>{String(rep.month).padStart(2, '0')}月</strong>
+                <span>{rep.year}</span>
+              </div>
+              <div class="report-main">
+                <h3>
+                  <a href={`/monthly-reports/${rep.slug}/`}>{rep.title}</a>
+                </h3>
+                <p>{rep.summary}</p>
+                <div class="report-meta">
+                  <span class="tabular">发布日期：{rep.publishedAt}</span>
+                  {rep.sampleCount !== null && <span class="tabular">样本：{rep.sampleCount} 家</span>}
+                  {rep.tags.map((tag) => (
+                    <span class="badge badge-muted">{tag}</span>
+                  ))}
+                </div>
+              </div>
+              <div class="report-action">
+                <a href={`/monthly-reports/${rep.slug}/`} class="btn btn-secondary btn-sm">查看月报 →</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+)}
+
+<style>
+  .planned-structure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .report-archive {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .year-group {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 18px;
+  }
+
+  .year-label {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .year-count {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .year-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .report-row {
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 78px 1fr auto;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .report-month {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .report-month strong {
+    font-size: 16px;
+    color: var(--brand-primary);
+  }
+
+  .report-month span {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .report-main h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+  }
+
+  .report-main p {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+
+  .report-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 760px) {
+    .year-group {
+      grid-template-columns: 1fr;
+    }
+    .report-row {
+      grid-template-columns: 1fr;
+    }
+    .report-month {
+      flex-direction: row;
+      gap: 8px;
+      width: fit-content;
+    }
+  }
+</style>

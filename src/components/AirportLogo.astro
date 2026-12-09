@@ -1,0 +1,52 @@
+---
+interface Props {
+  name: string;
+  logo?: string | null;
+  size?: number;
+}
+
+const { name, logo = null, size = 36 } = Astro.props;
+const initial = name.trim().slice(0, 1).toUpperCase() || '榜';
+---
+
+{logo ? (
+  <img
+    src={logo}
+    alt={`${name} 品牌 Logo`}
+    width={size}
+    height={size}
+    class="airport-logo-img"
+    loading="lazy"
+  />
+) : (
+  <span
+    class="airport-logo-fallback"
+    style={`width:${size}px;height:${size}px;font-size:${Math.round(size * 0.44)}px;`}
+    aria-hidden="true"
+  >
+    {initial}
+  </span>
+)}
+
+<style>
+  .airport-logo-img {
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    object-fit: contain;
+    padding: 2px;
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .airport-logo-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--brand-accent-soft);
+    color: var(--brand-primary);
+    border: 1px solid var(--brand-accent-border);
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+</style>

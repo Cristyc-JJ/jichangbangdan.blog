@@ -1,0 +1,45 @@
+---
+import MainLayout, { type BreadcrumbItem } from './MainLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  breadcrumbs: BreadcrumbItem[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { title, description, canonicalPath, breadcrumbs, jsonLd } = Astro.props;
+---
+
+<MainLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  breadcrumbs={breadcrumbs}
+  jsonLd={jsonLd}
+>
+  <div class="airport-page-shell">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        {breadcrumbs.map((crumb, idx) => (
+          <>
+            {idx > 0 && <span class="breadcrumb-sep">/</span>}
+            {idx === breadcrumbs.length - 1 ? (
+              <span aria-current="page">{crumb.name}</span>
+            ) : (
+              <a href={crumb.href}>{crumb.name}</a>
+            )}
+          </>
+        ))}
+      </nav>
+      <slot />
+    </div>
+  </div>
+</MainLayout>
+
+<style>
+  .airport-page-shell {
+    padding: 24px 0 20px;
+  }
+</style>

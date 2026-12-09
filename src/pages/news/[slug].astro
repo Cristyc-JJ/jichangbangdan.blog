@@ -1,0 +1,117 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('news', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const allPosts = (await getCollection('news', ({ data }) => !data.draft)).filter(
+  (p) => p.id !== post.id
+);
+
+const sameCategory = allPosts.filter((p) => p.data.category === post.data.category);
+const otherCategory = allPosts.filter((p) => p.data.category !== post.data.category);
+const relatedPosts = [...sameCategory, ...otherCategory].slice(0, 4);
+---
+
+<ArticleLayout
+  title={`${post.data.title} | 机场榜单`}
+  description={post.data.description}
+  heading={post.data.title}
+  category={post.data.category}
+  publishedAt={post.data.publishedAt}
+  updatedAt={post.data.updatedAt}
+  canonicalPath={`/news/${post.id}/`}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '资讯与指南', href: '/news/' },
+    { name: post.data.title, href: `/news/${post.id}/` },
+  ]}
+>
+  <Content />
+
+  <section class="related-block" aria-label="相关推荐阅读">
+    <div class="related-head">
+      <h2>延伸阅读与站内导航</h2>
+      <a href="/rankings/" class="btn btn-primary btn-sm">查看 12 家机场排行榜 →</a>
+    </div>
+    <div class="related-grid">
+      {relatedPosts.map((item) => (
+        <a href={`/news/${item.id}/`} class="related-item">
+          <span class="badge badge-muted">{item.data.category}</span>
+          <strong>{item.data.title}</strong>
+          <span>{item.data.description}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</ArticleLayout>
+
+<style>
+  .related-block {
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .related-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .related-head h2 {
+    margin: 0 !important;
+    font-size: 17px !important;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .related-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    transition: border-color 0.15s ease;
+  }
+
+  .related-item:hover {
+    border-color: var(--brand-accent);
+  }
+
+  .related-item strong {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .related-item > span:last-child {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 640px) {
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

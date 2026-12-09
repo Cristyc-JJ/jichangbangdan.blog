@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const reports = await getCollection('reports', ({ data }) => data.status === 'published');
+  return reports.map((report) => ({
+    params: { slug: report.id },
+    props: { report },
+  }));
+}
+
+const { report } = Astro.props;
+const { Content } = await render(report);
+---
+
+<ArticleLayout
+  title={`${report.data.title} | 机场榜单月度报告`}
+  description={report.data.summary}
+  heading={report.data.title}
+  category={`月度报告 · ${report.data.period}`}
+  publishedAt={report.data.publishedAt}
+  canonicalPath={`/monthly-reports/${report.id}/`}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '月度报告', href: '/monthly-reports/' },
+    { name: report.data.title, href: `/monthly-reports/${report.id}/` },
+  ]}
+>
+  <Content />
+</ArticleLayout>

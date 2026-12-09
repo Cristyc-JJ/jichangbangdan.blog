@@ -1,0 +1,158 @@
+---
+import AirportLogo from './AirportLogo.astro';
+import type { AirportRecord } from '../data/airports';
+
+interface Props {
+  airport: AirportRecord;
+  variant?: 'compact' | 'full';
+}
+
+const { airport, variant = 'compact' } = Astro.props;
+const displayRank = airport.rank;
+const rankClass = displayRank <= 3 ? `top-${displayRank}` : '';
+---
+
+<tr>
+  <td class="tabular">
+    <span class={`rank-num ${rankClass}`}>{String(displayRank).padStart(2, '0')}</span>
+  </td>
+  <td>
+    <div class="brand-cell">
+      <AirportLogo name={airport.name} logo={airport.logo} size={36} />
+      <div>
+        <div class="brand-name-row">
+          <a href={airport.reportUrl} class="brand-name">{airport.name}</a>
+          <span class="brand-en-sub">{airport.englishName}</span>
+          {airport.tier === 'primary' && <span class="badge badge-brand">第一主推</span>}
+          {airport.rank === 2 && <span class="badge badge-info">第二推荐</span>}
+          {airport.rank === 3 && <span class="badge badge-info">第三推荐</span>}
+        </div>
+        <div class="mini-tags">
+          {airport.routes.slice(0, 2).map((r) => (
+            <span class="mini-tag">{r}</span>
+          ))}
+          {airport.nodeCount && <span class="mini-tag">{airport.nodeCount} 节点</span>}
+        </div>
+      </div>
+    </div>
+  </td>
+  <td class="tabular">
+    <div class="price-main">{airport.pricing.displayText}</div>
+    {airport.couponCode && (
+      <div class="coupon-line">优惠码：<code>{airport.couponCode}</code></div>
+    )}
+  </td>
+  <td>
+    <div class="plan-summary">{airport.pricing.planSummary}</div>
+    {variant === 'full' && airport.deviceLimit && (
+      <div class="sub-meta">{airport.deviceLimit}</div>
+    )}
+  </td>
+  {variant === 'full' && (
+    <>
+      <td>{airport.protocols.join(' / ')}</td>
+      <td>{airport.clients.slice(0, 3).join('、')}</td>
+    </>
+  )}
+  <td class="actions-cell">
+    <div class="action-group">
+      <a
+        href={airport.registrationUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary btn-sm"
+      >
+        立即注册
+      </a>
+      <a href={airport.reportUrl} class="btn btn-secondary btn-sm">详情</a>
+    </div>
+  </td>
+</tr>
+
+<style>
+  .brand-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-name-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .brand-name {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 14.5px;
+  }
+
+  .brand-name:hover {
+    color: var(--brand-primary);
+  }
+
+  .brand-en-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .mini-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  .mini-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--bg-muted);
+    color: var(--text-secondary);
+  }
+
+  .price-main {
+    font-weight: 700;
+    color: var(--brand-primary);
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+
+  .coupon-line {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .coupon-line code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--brand-accent-soft);
+    color: var(--brand-primary);
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+
+  .plan-summary {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .sub-meta {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .actions-cell {
+    white-space: nowrap;
+  }
+
+  .action-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+</style>

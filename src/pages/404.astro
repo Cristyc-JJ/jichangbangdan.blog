@@ -1,0 +1,54 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout
+  title="页面未找到（404）| 机场榜单"
+  description="你访问的页面不存在或已移动，可返回机场榜单首页、机场排行榜或 12 家品牌资料库继续浏览。"
+  canonicalPath="/404/"
+>
+  <section class="section">
+    <div class="container">
+      <div class="card notfound-box">
+        <span class="badge badge-info">404 · PAGE NOT FOUND</span>
+        <h1>未找到你访问的页面</h1>
+        <p>该链接可能已失效或路径有误。你可以直接通过以下常用入口继续查阅 12 家机场品牌资料与排行榜：</p>
+        <div class="notfound-actions">
+          <a href="/" class="btn btn-primary">返回首页</a>
+          <a href="/rankings/" class="btn btn-secondary">查看 12 家排行榜</a>
+          <a href="/airports/" class="btn btn-secondary">浏览品牌资料库</a>
+          <a href="/news/" class="btn btn-ghost">选购与客户端指南 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</MainLayout>
+
+<style>
+  .notfound-box {
+    max-width: 640px;
+    margin: 36px auto;
+    padding: 40px 28px;
+    text-align: center;
+  }
+
+  .notfound-box h1 {
+    margin: 14px 0 10px;
+    font-size: 26px;
+  }
+
+  .notfound-box p {
+    margin: 0 0 22px;
+    font-size: 14.5px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  .notfound-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>

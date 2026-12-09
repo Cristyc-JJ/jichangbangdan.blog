@@ -1,0 +1,203 @@
+---
+import AirportLogo from './AirportLogo.astro';
+import type { AirportRecord } from '../data/airports';
+
+interface Props {
+  airports: AirportRecord[];
+}
+
+const { airports } = Astro.props;
+
+function getAnnualSummary(brand: AirportRecord): string {
+  const annualPlans = brand.plans.filter((p) => p.annualPrice);
+  if (annualPlans.length === 0) return '以官网实时档位为准';
+  return annualPlans
+    .map((p) => `${p.annualPrice}（${p.traffic}/${p.trafficCycle}）`)
+    .slice(0, 2)
+    .join(' · ');
+}
+
+function getOneTimeSummary(brand: AirportRecord): string {
+  const oneTimePlans = brand.plans.filter((p) => p.oneTimePrice);
+  if (oneTimePlans.length === 0) return '—';
+  return oneTimePlans.map((p) => `${p.oneTimePrice}（${p.traffic}）`).join(' · ');
+}
+
+function getMonthlyTraffic(brand: AirportRecord): string {
+  const monthly = brand.plans.find((p) => p.monthlyPrice);
+  return monthly ? `${monthly.traffic}/${monthly.trafficCycle}` : '以官网档位为准';
+}
+---
+
+<div class="plan-cmp" data-plan-cmp>
+  <div class="plan-cmp-tabs" role="tablist" aria-label="套餐周期筛选">
+    <button type="button" class="cmp-tab is-active" data-cmp-mode="all" role="tab" aria-selected="true">
+      全部 12 家综合对比
+    </button>
+    <button type="button" class="cmp-tab" data-cmp-mode="monthly" role="tab" aria-selected="false">
+      月付起步对比
+    </button>
+    <button type="button" class="cmp-tab" data-cmp-mode="annual" role="tab" aria-selected="false">
+      明确公开年付档（{airports.filter((b) => b.plans.some((p) => p.annualPrice)).length}家）
+    </button>
+    <button type="button" class="cmp-tab" data-cmp-mode="onetime" role="tab" aria-selected="false">
+      公开不限时流量包（{airports.filter((b) => b.plans.some((p) => p.oneTimePrice)).length}家）
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 58px;">顺位</th>
+          <th>机场品牌</th>
+          <th>月付起步</th>
+          <th>起步流量</th>
+          <th>公开年付档</th>
+          <th>不限时一次性包</th>
+          <th>优惠码</th>
+          <th style="width: 146px;">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {airports.map((brand) => {
+          const hasAnnual = brand.plans.some((p) => Boolean(p.annualPrice));
+          const hasOneTime = brand.plans.some((p) => Boolean(p.oneTimePrice));
+          return (
+            <tr
+              data-cmp-row
+              data-has-annual={String(hasAnnual)}
+              data-has-onetime={String(hasOneTime)}
+            >
+              <td class="tabular">
+                <span class={`rank-num ${brand.rank <= 3 ? `top-${brand.rank}` : ''}`}>
+                  {String(brand.rank).padStart(2, '0')}
+                </span>
+              </td>
+              <td>
+                <a href={brand.reportUrl} class="cmp-brand-cell">
+                  <AirportLogo name={brand.name} logo={brand.logo} size={28} />
+                  <div>
+                    <strong>{brand.name}</strong>
+                    <span class="cmp-en">{brand.englishName}</span>
+                  </div>
+                </a>
+              </td>
+              <td class="tabular">
+                <strong class="cmp-price">{brand.pricing.displayText}</strong>
+              </td>
+              <td class="tabular">{getMonthlyTraffic(brand)}</td>
+              <td class="cmp-sub">{getAnnualSummary(brand)}</td>
+              <td class="cmp-sub">{getOneTimeSummary(brand)}</td>
+              <td>
+                {brand.couponCode ? <code class="cmp-code">{brand.couponCode}</code> : '—'}
+              </td>
+              <td style="white-space: nowrap;">
+                <a
+                  href={brand.registrationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary btn-sm"
+                >
+                  注册
+                </a>
+                <a href={`${brand.reportUrl}#plans`} class="btn btn-secondary btn-sm" style="margin-left: 4px;">
+                  套餐
+                </a>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-plan-cmp]').forEach((root) => {
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[data-cmp-mode]');
+    const rows = root.querySelectorAll<HTMLTableRowElement>('[data-cmp-row]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const mode = tab.dataset.cmpMode || 'all';
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        rows.forEach((row) => {
+          let show = true;
+          if (mode === 'annual') show = row.dataset.hasAnnual === 'true';
+          if (mode === 'onetime') show = row.dataset.hasOnetime === 'true';
+          row.style.display = show ? '' : 'none';
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .plan-cmp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .cmp-tab {
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: #ffffff;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .cmp-tab:hover {
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+  }
+
+  .cmp-tab.is-active {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #ffffff;
+  }
+
+  .cmp-brand-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+  }
+
+  .cmp-en {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .cmp-price {
+    color: var(--brand-primary);
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+
+  .cmp-sub {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  .cmp-code {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--brand-accent-soft);
+    color: var(--brand-primary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+import MainLayout, { type BreadcrumbItem } from './MainLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  subtitle: string;
+  canonicalPath?: string;
+  breadcrumbs: BreadcrumbItem[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { title, description, heading, subtitle, canonicalPath, breadcrumbs, jsonLd } = Astro.props;
+---
+
+<MainLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  breadcrumbs={breadcrumbs}
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        {breadcrumbs.map((crumb, idx) => (
+          <>
+            {idx > 0 && <span class="breadcrumb-sep">/</span>}
+            {idx === breadcrumbs.length - 1 ? (
+              <span aria-current="page">{crumb.name}</span>
+            ) : (
+              <a href={crumb.href}>{crumb.name}</a>
+            )}
+          </>
+        ))}
+      </nav>
+      <div class="ranking-hero-row">
+        <div>
+          <h1>{heading}</h1>
+          <p>{subtitle}</p>
+        </div>
+        <div class="ranking-hero-extra">
+          <slot name="hero-meta" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container ranking-body">
+    <slot />
+  </div>
+</MainLayout>
+
+<style>
+  .ranking-hero-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .ranking-hero-extra {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ranking-body {
+    padding-top: 28px;
+    padding-bottom: 16px;
+  }
+</style>

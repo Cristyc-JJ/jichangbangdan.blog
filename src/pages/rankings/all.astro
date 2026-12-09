@@ -1,0 +1,59 @@
+---
+import RankingLayout from '../../layouts/RankingLayout.astro';
+import RankingTable from '../../components/RankingTable.astro';
+import { getFixedOrderRankings } from '../../data/rankings';
+import { SITE_CONFIG } from '../../data/site';
+
+const allAirports = getFixedOrderRankings();
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '全量机场排行榜（12家）',
+  numberOfItems: allAirports.length,
+  itemListElement: allAirports.map((item) => ({
+    '@type': 'ListItem',
+    position: item.rank,
+    name: `${item.name}（${item.englishName}）`,
+    url: `${SITE_CONFIG.url}${item.reportUrl}`,
+  })),
+};
+---
+
+<RankingLayout
+  title="全量机场排行榜 — 12 家机场完整参数与注册入口 | 机场榜单"
+  description="按固定顺位完整展示 12 家机场品牌的月付价格、优惠码、套餐摘要、协议类型、主流客户端与官方注册入口。"
+  heading="全量机场排行榜"
+  subtitle="完整 12 家收录品牌一览表；如需按线路、协议、客户端或套餐类型筛选，请前往综合排行榜。"
+  canonicalPath="/rankings/all/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '机场排行', href: '/rankings/' },
+    { name: '全量榜单', href: '/rankings/all/' },
+  ]}
+  jsonLd={itemListSchema}
+>
+  <Fragment slot="hero-meta">
+    <a href="/rankings/" class="btn btn-secondary btn-sm">前往多维筛选榜单 →</a>
+  </Fragment>
+
+  <div class="all-meta-bar">
+    <span>当前收录品牌：<strong class="tabular">{allAirports.length}</strong> 家（固定顺位 01–12）</span>
+    <span class="tabular">资料更新：{SITE_CONFIG.lastUpdated}</span>
+  </div>
+
+  <RankingTable airports={allAirports} variant="full" tableId="all-rankings-table" />
+</RankingLayout>
+
+<style>
+  .all-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+</style>

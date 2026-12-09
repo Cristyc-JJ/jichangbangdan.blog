@@ -1,0 +1,248 @@
+---
+import RankingLayout from '../../layouts/RankingLayout.astro';
+import FAQ from '../../components/FAQ.astro';
+import { SITE_CONFIG } from '../../data/site';
+
+const methodologyFaq = [
+  {
+    category: '展示顺序',
+    question: '当前 12 家品牌的展示顺序是否等同于实测性能排名？',
+    answer:
+      '不是。当前 12 家机场按站内固定顺位展示（01 边缘节点、02 极连云、03 光年梯及后续 9 家），便于用户系统查阅套餐、线路与官方入口；在接入持续独立探针监测前，本站不会虚构测速数字与综合分数。',
+  },
+  {
+    category: '价格对比',
+    question: '价格对比中月付价、年付价和一次性套餐会混在一起吗？',
+    answer:
+      '不会。本站严格区分月付起步价、季付/半年付、年付价与一次性不限时流量包，不把年付折算月均价冒充月付原价，也不将未公开档位当作 ¥0。',
+  },
+  {
+    category: '实测边界',
+    question: '流媒体与 AI（如 ChatGPT / Netflix）信息来自哪里？',
+    answer:
+      '当前档案页展示的流媒体与 AI 信息均基于品牌公开资料整理，并在页面中明确标注与本站独立实测的区别，不虚构解锁成功率。',
+  },
+  {
+    category: '风险处理',
+    question: '官网暂时打不开会直接标注跑路吗？',
+    answer:
+      '不会。官网无法访问可能由域名切换、CDN 故障或本地网络拦截导致。任何风险记录均需基于明确核验依据。',
+  },
+] as const;
+
+const testingDimensions = [
+  {
+    title: '01 价格比较方法',
+    desc: '按「月付 → 季付 → 半年付 → 年付 → 一次性」分列核对，区分原价与优惠码折后参考价，严禁混淆年付均价与月付门槛。',
+  },
+  {
+    title: '02 流量与倍率比较',
+    desc: '同步核对标称月流量、重置周期（自然月/按购买日 30 天/不限时）以及节点计费倍率（如 1x 统一倍率与高倍率节点差异）。',
+  },
+  {
+    title: '03 延迟（Latency）测试方法',
+    desc: '通过真实代理隧道发起多轮 TCP/HTTP 握手探测，按相同落地地区（如香港对香港、日本对日本）横向记录中位数而非单次最低值。',
+  },
+  {
+    title: '04 下载与上传带宽测试',
+    desc: '采用多线程与单线程持续吞吐采样，考察持续传输能力而非短时突发峰值截图。',
+  },
+  {
+    title: '05 丢包率（Packet Loss）记录',
+    desc: '在连续探测周期内统计超时与重传比例，重点识别“低延迟但高丢包”的隐性卡顿节点。',
+  },
+  {
+    title: '06 抖动（Jitter）记录',
+    desc: '计算连续样本间的延迟方差与峰谷差，用于评估实时语音、视频会议及跨服游戏稳定性。',
+  },
+  {
+    title: '07 晚高峰专项测试',
+    desc: '重点在 20:00–23:30 高并发窗口对比非高峰时段表现，验证专线带宽冗余与抗拥堵能力。',
+  },
+  {
+    title: '08 不同运营商对比',
+    desc: '分别在电信、联通、移动三大宽带及蜂窝网络下观察入口路由与三网兼容性，避免单一宽带结论以偏概全。',
+  },
+  {
+    title: '09 流媒体检测方法',
+    desc: '通过真实落地节点核验 Netflix、Disney+、YouTube 等平台的区域内容可达性，并区分原生 IP 与 DNS 解锁。',
+  },
+  {
+    title: '10 AI 服务访问测试',
+    desc: '重点核验新加坡、日本、美国等常用非香港落地节点对 ChatGPT、Claude、Gemini 等服务的连通与风控触发情况。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: methodologyFaq.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+
+<RankingLayout
+  title="测评方法 — 价格流量对比、10 项网络测试维度与核验规范 | 机场榜单"
+  description="详细说明机场榜单的价格对比方法、流量倍率核算、延迟/带宽/丢包/抖动/晚高峰/多运营商/流媒体与 AI 测试方法及风险核验边界。"
+  heading="测评方法与核验规范"
+  subtitle="透明公开价格对比规则、10 项网络质量评估方法与数据边界；没有独立实测数据前只展示测试方法，绝不虚构测试成绩。"
+  canonicalPath="/methodology/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '测评方法', href: '/methodology/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <Fragment slot="hero-meta">
+    <div class="hero-stat-pill">
+      <span>核验模式</span>
+      <strong>公开资料 + 入口实测</strong>
+    </div>
+    <div class="hero-stat-pill">
+      <span>规则版本</span>
+      <strong class="tabular">v1.2 ({SITE_CONFIG.lastUpdated})</strong>
+    </div>
+  </Fragment>
+
+  <!-- 1. 排名逻辑与透明度边界 -->
+  <section class="method-section" id="rules">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">RANKING LOGIC & TRANSPARENCY</span>
+        <h2 class="section-title">展示顺序与数据真实性原则</h2>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card card-pad">
+        <h3>固定顺位清晰披露</h3>
+        <p class="card-p">
+          当前 12 家收录品牌按固定顺位展示（01 边缘节点至 12 神行加速），展示顺位不等于已完成独立性能实测。
+        </p>
+      </div>
+      <div class="card card-pad">
+        <h3>不虚构测速与评分</h3>
+        <p class="card-p">
+          在未部署长期多节点独立探针之前，不生成虚假自动评分、不编造延迟与测速截图、不伪造解锁成功率。
+        </p>
+      </div>
+      <div class="card card-pad">
+        <h3>资料留痕与持续复核</h3>
+        <p class="card-p">
+          全部 12 家品牌的官方注册入口均定期实测可达性与邀请码预填，套餐价格与优惠码以官网结算页为最终准绳。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 10 项测试与对比方法 -->
+  <section class="method-section" id="scoring">
+    <div class="section-head" id="standards">
+      <div>
+        <span class="section-eyebrow">10 EVALUATION DIMENSIONS</span>
+        <h2 class="section-title">价格、流量与网络质量 10 项评估方法</h2>
+        <p class="section-desc">以下为本站规划与执行的标准化对比与测试框架说明：</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      {testingDimensions.map((dim) => (
+        <div class="card card-pad">
+          <h3>{dim.title}</h3>
+          <p class="card-p">{dim.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 3. 数据来源与风险边界 -->
+  <section class="method-section" id="sources">
+    <div class="section-head" id="risk">
+      <div>
+        <span class="section-eyebrow">DATA SOURCES & RISK BOUNDARY</span>
+        <h2 class="section-title">数据来源、更新机制与风险处理</h2>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 180px;">项目</th>
+            <th>执行标准</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>品牌资料来源</strong></td>
+            <td>品牌官方注册面板实测核验 + 公开套餐/协议/客户端文档交叉整理，每页标注最近更新日期。</td>
+          </tr>
+          <tr>
+            <td><strong>缺失字段处理</strong></td>
+            <td>公开渠道暂未披露的细项（如个别品牌的具体支付渠道列表或未公开档位）不虚构填补，前台以实际可用信息为主。</td>
+          </tr>
+          <tr>
+            <td><strong>风险记录依据</strong></td>
+            <td>严格以可核验事实为依据记录域名状态、退款政策与重要安全提示，不编造投诉数量与风险分。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. FAQ -->
+  <section class="method-section">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">METHODOLOGY FAQ</span>
+        <h2 class="section-title">测评方法常见问题</h2>
+      </div>
+    </div>
+    <FAQ items={methodologyFaq} showCategories={false} />
+  </section>
+</RankingLayout>
+
+<style>
+  .hero-stat-pill {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    min-width: 120px;
+  }
+
+  .hero-stat-pill span {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .hero-stat-pill strong {
+    font-size: 14.5px;
+    color: #ffffff;
+    margin-top: 2px;
+  }
+
+  .method-section {
+    margin-bottom: 34px;
+  }
+
+  .card-p {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 15.5px;
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+import MainLayout, { type BreadcrumbItem } from './MainLayout.astro';
+import { SITE_CONFIG } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  category?: string;
+  publishedAt: string;
+  updatedAt?: string;
+  canonicalPath?: string;
+  breadcrumbs: BreadcrumbItem[];
+}
+
+const {
+  title,
+  description,
+  heading,
+  category,
+  publishedAt,
+  updatedAt,
+  canonicalPath,
+  breadcrumbs,
+} = Astro.props;
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: heading,
+  description,
+  datePublished: publishedAt,
+  dateModified: updatedAt ?? publishedAt,
+  author: {
+    '@type': 'Organization',
+    name: `${SITE_CONFIG.brandZh} ${SITE_CONFIG.brandEn}`,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: `${SITE_CONFIG.brandZh} ${SITE_CONFIG.brandEn}`,
+  },
+};
+---
+
+<MainLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  jsonLd={articleSchema}
+>
+  <article class="article-shell">
+    <div class="container article-container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        {breadcrumbs.map((crumb, idx) => (
+          <>
+            {idx > 0 && <span class="breadcrumb-sep">/</span>}
+            {idx === breadcrumbs.length - 1 ? (
+              <span aria-current="page">{crumb.name}</span>
+            ) : (
+              <a href={crumb.href}>{crumb.name}</a>
+            )}
+          </>
+        ))}
+      </nav>
+
+      <header class="article-header">
+        {category && <span class="badge badge-brand">{category}</span>}
+        <h1>{heading}</h1>
+        <div class="article-meta tabular">
+          <span>发布时间：{publishedAt}</span>
+          {updatedAt && <span>更新于：{updatedAt}</span>}
+        </div>
+      </header>
+
+      <div class="article-content card card-pad">
+        <slot />
+      </div>
+    </div>
+  </article>
+</MainLayout>
+
+<style>
+  .article-shell {
+    padding: 28px 0 24px;
+  }
+
+  .article-container {
+    max-width: 860px;
+  }
+
+  .article-header {
+    margin-bottom: 20px;
+  }
+
+  .article-header h1 {
+    margin: 10px 0 10px;
+    font-size: 28px;
+    line-height: 1.3;
+  }
+
+  .article-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .article-content :global(h2) {
+    margin: 24px 0 10px;
+    font-size: 20px;
+    color: var(--text-primary);
+  }
+
+  .article-content :global(h3) {
+    margin: 18px 0 8px;
+    font-size: 16px;
+    color: var(--text-primary);
+  }
+
+  .article-content :global(p) {
+    margin: 0 0 14px;
+    color: var(--text-secondary);
+    line-height: 1.75;
+  }
+
+  .article-content :global(ul),
+  .article-content :global(ol) {
+    margin: 0 0 14px;
+    padding-left: 20px;
+    color: var(--text-secondary);
+    line-height: 1.75;
+  }
+</style>

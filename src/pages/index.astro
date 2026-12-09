@@ -1,0 +1,1257 @@
+---
+import { getCollection } from 'astro:content';
+import MainLayout from '../layouts/MainLayout.astro';
+import StatsOverview from '../components/StatsOverview.astro';
+import AirportLogo from '../components/AirportLogo.astro';
+import PlanComparison from '../components/PlanComparison.astro';
+import MonthlyReportList from '../components/MonthlyReportList.astro';
+import FAQ from '../components/FAQ.astro';
+import { getPublishedStats } from '../data/airports';
+import { getFixedOrderRankings, getMultiDimensionalBoards, HOME_FAQ_ITEMS } from '../data/rankings';
+import { SITE_CONFIG, TOOLBOX_ITEMS } from '../data/site';
+
+const stats = getPublishedStats();
+const allAirports = getFixedOrderRankings();
+const primaryBrand = allAirports[0];
+const featuredBrands = allAirports.slice(1, 3);
+const multiBoards = getMultiDimensionalBoards();
+
+const homeRankingRows = allAirports.map((brand) => ({
+  brand,
+  hasAnnual: brand.plans.some((p) => Boolean(p.annualPrice)),
+  hasOneTime: brand.plans.some((p) => Boolean(p.oneTimePrice)),
+  isLow: brand.pricing.monthlyMinCny !== null && brand.pricing.monthlyMinCny <= 18,
+}));
+
+const newsEntries = (await getCollection('news', ({ data }) => !data.draft)).sort((a, b) =>
+  b.data.publishedAt.localeCompare(a.data.publishedAt)
+);
+
+const reportEntries = (await getCollection('reports', ({ data }) => data.status === 'published'))
+  .sort((a, b) => b.data.period.localeCompare(a.data.period))
+  .map((entry) => ({
+    slug: entry.id,
+    title: entry.data.title,
+    year: entry.data.year,
+    month: entry.data.month,
+    period: entry.data.period,
+    summary: entry.data.summary,
+    publishedAt: entry.data.publishedAt,
+    sampleCount: entry.data.sampleCount,
+    tags: entry.data.tags,
+  }));
+
+const overviewStats = [
+  {
+    label: '收录机场',
+    value: `${stats.totalAirports} 家`,
+    note: '固定顺位 01–12 全部建档',
+  },
+  {
+    label: '已完善品牌资料',
+    value: `${stats.completedProfiles} 份`,
+    note: '含独立档案、套餐表、优惠码与注册入口',
+  },
+  {
+    label: '已发布月度报告',
+    value: `${reportEntries.length} 期`,
+    note: reportEntries.length > 0 ? `最新期：${reportEntries[0].period}` : '按月归档',
+  },
+  {
+    label: '选购与教程文章',
+    value: `${newsEntries.length} 篇`,
+    note: `资料更新：${SITE_CONFIG.lastUpdated}`,
+  },
+];
+
+const homeItemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026 机场排行榜（12家收录品牌）',
+  description: '机场推荐、机场排行榜、套餐价格与线路资料汇总',
+  numberOfItems: allAirports.length,
+  itemListElement: allAirports.map((airport) => ({
+    '@type': 'ListItem',
+    position: airport.rank,
+    name: `${airport.name}（${airport.englishName}）`,
+    url: `${SITE_CONFIG.url}${airport.reportUrl}`,
+  })),
+};
+
+const homeFaqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: HOME_FAQ_ITEMS.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+
+<MainLayout
+  title="机场榜单 - 2026机场推荐、翻墙机场排行榜与IPLC/IEPL套餐价格对比"
+  description="机场榜单（JICHANG BANGDAN）专注2026稳定机场推荐、翻墙机场排行榜、12家机场品牌档案、月付/年付/不限时套餐价格对比、IPLC/IEPL专线资料及Clash/Shadowrocket订阅教程。"
+  canonicalPath="/"
+  jsonLd={[homeItemListSchema, homeFaqSchema]}
+>
+  <!-- 第一部分：首屏 Hero -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-main">
+        <div class="hero-pills">
+          <span class="badge badge-brand">2026 稳定机场推荐 · 12 家完整档案</span>
+          <a href="/methodology/" class="hero-inline-link">查看测评与防跑路核验规范 →</a>
+        </div>
+        <h1>机场榜单：2026年机场推荐、机场排行榜与套餐价格对比指南</h1>
+        <p class="hero-subtitle">
+          集中整理 12 家稳定高速机场品牌、IPLC/IEPL/BGP 跨境专线架构、月付/年付/不限时流量套餐价格、专属优惠码、ChatGPT/Netflix 节点说明与 Clash/Shadowrocket 客户端教程，帮助用户高效对比并直达官方注册入口。
+        </p>
+        <div class="hero-actions">
+          <a href="/rankings/" class="btn btn-primary">查看 12 家机场排行</a>
+          <a href="#price-compare" class="btn btn-secondary">套餐价格对比</a>
+          <a href="/airports/" class="btn btn-secondary">品牌资料库</a>
+          <a href="/news/" class="btn btn-ghost">选购与客户端指南 →</a>
+        </div>
+      </div>
+
+      {primaryBrand && (
+        <aside class="hero-status-card card" aria-label="第一主推：边缘节点 EdgeNova">
+          <div class="hero-status-head">
+            <span class="section-eyebrow">NO.1 PRIMARY PICK</span>
+            <span class="badge badge-brand">全站第一主推</span>
+          </div>
+          <div class="hero-single-brand">
+            <span class="rank-num top-1">01</span>
+            <AirportLogo name={primaryBrand.name} logo={primaryBrand.logo} size={46} />
+            <div class="hero-single-title">
+              <strong>
+                <a href={primaryBrand.reportUrl}>{primaryBrand.name}</a>
+                <span class="hero-top3-en">{primaryBrand.englishName}</span>
+              </strong>
+              <span>{primaryBrand.tagline}</span>
+            </div>
+          </div>
+          <div class="hero-single-specs">
+            <div class="hero-single-spec">
+              <span>月付起步</span>
+              <strong class="tabular">{primaryBrand.pricing.displayText}</strong>
+            </div>
+            <div class="hero-single-spec">
+              <span>8 折优惠码</span>
+              <strong><code>{primaryBrand.couponCode}</code></strong>
+            </div>
+            <div class="hero-single-spec">
+              <span>套餐形态</span>
+              <strong>月付 120GB · 限时年付 · 不限时包</strong>
+            </div>
+          </div>
+          <div class="hero-single-actions">
+            <a href={primaryBrand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              立即注册边缘节点
+            </a>
+            <a href={primaryBrand.reportUrl} class="btn btn-secondary">查看品牌详情</a>
+          </div>
+        </aside>
+      )}
+    </div>
+  </section>
+
+  <!-- 实时数据概览 -->
+  <section class="section-compact">
+    <div class="container">
+      <StatsOverview items={overviewStats} />
+    </div>
+  </section>
+
+  <!-- 第二 & 第三部分：重点推荐 + 12 家完整排行榜（双栏门户结构） -->
+  <section class="section">
+    <div class="container portal-layout">
+      <div class="portal-main">
+        <!-- 第一主推：边缘节点 -->
+        {primaryBrand && (
+          <article class="spotlight-card card hover-lift">
+            <div class="spotlight-head">
+              <div class="spotlight-brand">
+                <span class="rank-num top-1">01</span>
+                <AirportLogo name={primaryBrand.name} logo={primaryBrand.logo} size={50} />
+                <div>
+                  <div class="spotlight-title-row">
+                    <h2>
+                      <a href={primaryBrand.reportUrl}>{primaryBrand.name}</a>
+                      <span class="spotlight-en">{primaryBrand.englishName}</span>
+                    </h2>
+                    <span class="badge badge-brand">第一主推</span>
+                  </div>
+                  <p class="spotlight-tagline">{primaryBrand.tagline}</p>
+                </div>
+              </div>
+              <div class="spotlight-price tabular">
+                <strong>{primaryBrand.pricing.displayText}</strong>
+                {primaryBrand.couponCode && <span>8 折优惠码：<code>{primaryBrand.couponCode}</code></span>}
+              </div>
+            </div>
+
+            <p class="spotlight-desc">{primaryBrand.description}</p>
+
+            <div class="spotlight-meta-row">
+              <span><strong>基础流量：</strong>120 GB/月（1x）</span>
+              <span><strong>线路架构：</strong>{primaryBrand.routes.join(' / ')}</span>
+              <span><strong>节点规模：</strong>{primaryBrand.nodeCount}</span>
+              <span><strong>设备限制：</strong>不限在线设备数</span>
+            </div>
+
+            <div class="spotlight-actions">
+              <a href={primaryBrand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                立即注册边缘节点
+              </a>
+              <a href={primaryBrand.reportUrl} class="btn btn-secondary">查看品牌详情</a>
+              <a href={`${primaryBrand.reportUrl}#plans`} class="btn btn-ghost">完整套餐表</a>
+              <a href={`${primaryBrand.reportUrl}#routes`} class="btn btn-ghost">线路与客户端</a>
+            </div>
+          </article>
+        )}
+
+        <!-- 第二推荐（极连云）& 第三推荐（光年梯） -->
+        <div class="grid-2 featured-pair">
+          {featuredBrands.map((brand) => (
+            <article class="card card-pad featured-mini-card hover-lift">
+              <div class="featured-mini-top">
+                <div class="featured-mini-id">
+                  <span class={`rank-num top-${brand.rank}`}>{String(brand.rank).padStart(2, '0')}</span>
+                  <AirportLogo name={brand.name} logo={brand.logo} size={38} />
+                  <div>
+                    <h3>
+                      <a href={brand.reportUrl}>{brand.name}</a>
+                      <span class="featured-mini-en">{brand.englishName}</span>
+                    </h3>
+                    <span class="badge badge-info">{brand.rank === 2 ? '第二推荐' : '第三推荐'}</span>
+                  </div>
+                </div>
+                <div class="featured-mini-price tabular">{brand.pricing.displayText}</div>
+              </div>
+              <p class="featured-mini-desc">{brand.description}</p>
+              <div class="featured-mini-tags">
+                {brand.tags.slice(0, 3).map((tag) => (
+                  <span class="badge badge-muted">{tag}</span>
+                ))}
+              </div>
+              <div class="featured-mini-actions">
+                <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                  立即注册
+                </a>
+                <a href={brand.reportUrl} class="btn btn-secondary btn-sm">查看详情</a>
+                <a href={`${brand.reportUrl}#plans`} class="btn btn-ghost btn-sm">套餐表</a>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <!-- 第三部分：12 家完整排行榜（含快捷筛选） -->
+        <div class="section-head" style="margin-top: 28px;">
+          <div>
+            <span class="section-eyebrow">TOP 12 AIRPORT RANKING</span>
+            <h2 class="section-title">12 家机场综合排行榜</h2>
+            <p class="section-desc">按固定顺位完整展示 12 家品牌，支持按线路与套餐周期快捷筛选（默认顺序保持不变）。</p>
+          </div>
+          <a href="/rankings/" class="btn btn-secondary btn-sm">进入高级多维筛选 →</a>
+        </div>
+
+        <div class="home-quick-filters" data-home-quick-filters>
+          <button type="button" class="hq-chip is-active" data-hq-filter="all">全部 12 家</button>
+          <button type="button" class="hq-chip" data-hq-filter="IPLC">IPLC 专线</button>
+          <button type="button" class="hq-chip" data-hq-filter="IEPL">IEPL 专线</button>
+          <button type="button" class="hq-chip" data-hq-filter="low">月付 ≤ ¥18</button>
+          <button type="button" class="hq-chip" data-hq-filter="annual">公开年付档</button>
+          <button type="button" class="hq-chip" data-hq-filter="onetime">不限时套餐</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="home-ranking-table">
+            <thead>
+              <tr>
+                <th style="width: 58px;">顺位</th>
+                <th>机场品牌与简介</th>
+                <th style="width: 162px;">基础价格与优惠码</th>
+                <th style="width: 158px;">套餐与线路</th>
+                <th style="width: 148px;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {homeRankingRows.map(({ brand, hasAnnual, hasOneTime, isLow }) => (
+                  <tr
+                    data-hq-row
+                    data-lines={brand.lineTypes.join(',')}
+                    data-low={String(isLow)}
+                    data-annual={String(hasAnnual)}
+                    data-onetime={String(hasOneTime)}
+                  >
+                    <td class="tabular">
+                      <span class={`rank-num ${brand.rank <= 3 ? `top-${brand.rank}` : ''}`}>
+                        {String(brand.rank).padStart(2, '0')}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="home-row-brand">
+                        <AirportLogo name={brand.name} logo={brand.logo} size={36} />
+                        <div>
+                          <div class="home-row-title">
+                            <a href={brand.reportUrl}><strong>{brand.name}</strong></a>
+                            <span class="home-row-en">{brand.englishName}</span>
+                            {brand.rank === 1 && <span class="badge badge-brand">主推</span>}
+                          </div>
+                          <p class="home-row-desc">{brand.tagline}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="tabular">
+                      <div class="home-row-price">{brand.pricing.displayText}</div>
+                      {brand.couponCode && (
+                        <div class="home-row-coupon">码：<code>{brand.couponCode}</code></div>
+                      )}
+                    </td>
+                    <td>
+                      <div class="home-row-plan">{brand.pricing.planSummary}</div>
+                      <div class="home-row-route">{brand.routes[0]}</div>
+                    </td>
+                    <td style="white-space: nowrap;">
+                      <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                        立即注册
+                      </a>
+                      <a href={brand.reportUrl} class="btn btn-secondary btn-sm" style="margin-left: 4px;">
+                        详情
+                      </a>
+                    </td>
+                  </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 右侧栏 -->
+      <aside class="portal-sidebar" aria-label="多维筛选、优惠码与工具入口">
+        <div class="promo-card">
+          <span class="promo-eyebrow">MULTI-FILTER RANKINGS</span>
+          <h3>按线路、协议与客户端筛选</h3>
+          <p>在 12 家机场中按 IPLC/IEPL/BGP、VLESS/Hysteria2、Clash Verge Rev/Shadowrocket 与不限时套餐精准筛选。</p>
+          <a href="/rankings/" class="btn btn-light btn-sm">进入完整筛选榜单 →</a>
+        </div>
+
+        <div class="card card-pad sidebar-card">
+          <div class="sidebar-card-head">
+            <h3>12 家优惠码速查</h3>
+            <a href="#price-compare" class="sidebar-link">价格对比</a>
+          </div>
+          <ul class="coupon-quick-list">
+            {allAirports.map((brand) => (
+              <li>
+                <a href={brand.reportUrl} class="coupon-brand-link">
+                  <span class="tabular coupon-rank">{String(brand.rank).padStart(2, '0')}</span>
+                  <span>{brand.name}</span>
+                </a>
+                {brand.couponCode && <code class="coupon-code-pill">{brand.couponCode}</code>}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="card card-pad sidebar-card">
+          <div class="sidebar-card-head">
+            <h3>客户端与网络工具箱</h3>
+            <a href="/news/" class="sidebar-link">教程</a>
+          </div>
+          <ul class="sidebar-tool-list">
+            {TOOLBOX_ITEMS.map((tool) => (
+              <li>
+                <a href={tool.href} class="sidebar-tool-item">
+                  <span>{tool.title}</span>
+                  <span class="badge badge-muted">{tool.status}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 第四部分：套餐价格对比模块 -->
+  <section class="section section-subtle" id="price-compare">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">PLAN & PRICE COMPARISON</span>
+          <h2 class="section-title">12 家机场套餐价格对比</h2>
+          <p class="section-desc">按月付、年付与不限时一次性套餐分类横向对比，未知档位如实标明，不将未知价格计为 ¥0。</p>
+        </div>
+        <a href="/rankings/all/" class="btn btn-secondary btn-sm">查看全量参数表 →</a>
+      </div>
+
+      <PlanComparison airports={allAirports} />
+    </div>
+  </section>
+
+  <!-- 第五部分：12 家机场品牌资料库（Logo 墙 + 检索） -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">BRAND DIRECTORY</span>
+          <h2 class="section-title">机场品牌资料库（12 家 Logo 目录）</h2>
+          <p class="section-desc">点击任意品牌进入独立档案页，查阅 7 段独立介绍、完整套餐表、线路协议、客户端配置与 FAQ。</p>
+        </div>
+        <a href="/airports/" class="btn btn-secondary btn-sm">进入资料库检索 →</a>
+      </div>
+
+      <div class="logo-wall">
+        {allAirports.map((brand) => (
+          <a href={brand.reportUrl} class="logo-wall-item card hover-lift">
+            <AirportLogo name={brand.name} logo={brand.logo} size={42} />
+            <div class="logo-wall-info">
+              <strong>
+                <span class="tabular logo-wall-rank">{String(brand.rank).padStart(2, '0')}</span>
+                {brand.name}
+              </strong>
+              <span>{brand.lineTypes.join('/')} · {brand.pricing.displayText}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 第六部分：机场选购指南与客户端教程专题 -->
+  <section class="section section-subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">BUYING GUIDES & TUTORIALS</span>
+          <h2 class="section-title">机场选购指南与客户端教程</h2>
+          <p class="section-desc">覆盖选购指标、月付/年付对比、IPLC/IEPL/BGP 原理、Clash Verge Rev/Mihomo/Shadowrocket 教程与晚高峰排查。</p>
+        </div>
+        <a href="/news/" class="btn btn-secondary btn-sm">查看全部 {newsEntries.length} 篇文章 →</a>
+      </div>
+
+      <div class="grid-3">
+        {newsEntries.slice(0, 9).map((post) => (
+          <article class="card card-pad guide-card hover-lift">
+            <div class="guide-meta">
+              <span class="badge badge-brand">{post.data.category}</span>
+              <span class="tabular guide-date">{post.data.publishedAt}</span>
+            </div>
+            <h3>
+              <a href={`/news/${post.id}/`}>{post.data.title}</a>
+            </h3>
+            <p>{post.data.description}</p>
+            <a href={`/news/${post.id}/`} class="sidebar-link">阅读全文 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 第七部分：数据与月度报告 + 分类榜单入口 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">MONTHLY REPORTS & BOARDS</span>
+          <h2 class="section-title">月度报告与分类榜单</h2>
+          <p class="section-desc">追踪 12 家品牌套餐价格带、线路架构分布与官方注册入口核验记录。</p>
+        </div>
+        <a href="/monthly-reports/" class="btn btn-secondary btn-sm">月度报告中心 →</a>
+      </div>
+
+      <MonthlyReportList reports={reportEntries} compact={true} />
+
+      <div class="grid-4" style="margin-top: 22px;">
+        {multiBoards.map((board) => (
+          <div class="card board-card">
+            <div class="board-card-head">
+              <h3>{board.title}</h3>
+              <span class={`badge badge-${board.tone === 'amber' ? 'warn' : 'brand'}`}>
+                {board.items.length > 0 ? `${board.items.length} 家` : '无异常'}
+              </span>
+            </div>
+            <p class="board-card-sub">{board.subtitle}</p>
+            {board.items.length > 0 ? (
+              <ol class="board-mini-list">
+                {board.items.map((item) => (
+                  <li>
+                    <span class="tabular board-rank">{String(item.rank).padStart(2, '0')}</span>
+                    <a href={item.reportUrl}>{item.name}</a>
+                    <span class="tabular board-price">{item.pricing.monthlyMinCny ? `¥${item.pricing.monthlyMinCny}起` : '详情'}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div class="board-empty">{board.emptyMessage}</div>
+            )}
+            <a href={board.href} class="board-card-link">进入{board.title} →</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 第八部分：FAQ -->
+  <section class="section section-subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">FAQ</span>
+          <h2 class="section-title">机场选购与榜单常见问题</h2>
+          <p class="section-desc">解答关于固定展示顺位、优惠码生效、AI/流媒体说明与选购试错的常见疑问。</p>
+        </div>
+        <a href="/methodology/" class="btn btn-secondary btn-sm">阅读测评方法 →</a>
+      </div>
+      <FAQ items={HOME_FAQ_ITEMS} showCategories={true} />
+    </div>
+  </section>
+</MainLayout>
+
+<script>
+  const filterBar = document.querySelector('[data-home-quick-filters]');
+  if (filterBar) {
+    const chips = filterBar.querySelectorAll<HTMLButtonElement>('[data-hq-filter]');
+    const rows = document.querySelectorAll<HTMLTableRowElement>('[data-hq-row]');
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const key = chip.dataset.hqFilter || 'all';
+        chips.forEach((c) => c.classList.toggle('is-active', c === chip));
+        rows.forEach((row) => {
+          let show = true;
+          if (key === 'IPLC' || key === 'IEPL') {
+            show = (row.dataset.lines || '').split(',').includes(key);
+          } else if (key === 'low') {
+            show = row.dataset.low === 'true';
+          } else if (key === 'annual') {
+            show = row.dataset.annual === 'true';
+          } else if (key === 'onetime') {
+            show = row.dataset.onetime === 'true';
+          }
+          row.style.display = show ? '' : 'none';
+        });
+      });
+    });
+  }
+</script>
+
+<style>
+  .hero-section {
+    background:
+      radial-gradient(circle at 1px 1px, #e2e8f0 1px, transparent 0) 0 0 / 22px 22px,
+      linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 34px 0 30px;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .hero-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .hero-inline-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand-primary);
+  }
+
+  .hero-main h1 {
+    margin: 0 0 12px;
+    font-size: 31px;
+    font-weight: 800;
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-subtitle {
+    margin: 0 0 20px;
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    max-width: 640px;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hero-status-card {
+    padding: 18px 20px;
+    background: #ffffff;
+    border: 1.5px solid var(--brand-accent-border);
+  }
+
+  .hero-status-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .hero-single-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hero-single-title {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .hero-single-title strong {
+    font-size: 16.5px;
+    line-height: 1.25;
+  }
+
+  .hero-single-title strong a {
+    color: var(--text-primary);
+  }
+
+  .hero-single-title span {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--brand-primary);
+    font-weight: 600;
+  }
+
+  .hero-top3-en {
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .hero-single-specs {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 14px;
+  }
+
+  .hero-single-spec {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+
+  .hero-single-spec span {
+    color: var(--text-muted);
+  }
+
+  .hero-single-spec strong {
+    color: var(--text-primary);
+    text-align: right;
+  }
+
+  .hero-single-spec code {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--brand-accent-soft);
+    color: var(--brand-primary);
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+
+  .hero-single-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .hero-single-actions .btn {
+    flex: 1;
+  }
+
+  .section-compact {
+    padding: 22px 0 4px;
+  }
+
+  .portal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2.25fr) minmax(270px, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .portal-main,
+  .portal-sidebar {
+    min-width: 0;
+  }
+
+  .hover-lift {
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+    border-color: var(--brand-accent-border);
+  }
+
+  /* Spotlight #1 EdgeNova */
+  .spotlight-card {
+    padding: 22px;
+    border: 1.5px solid var(--brand-accent-border);
+    background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 38%);
+    margin-bottom: 16px;
+  }
+
+  .spotlight-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .spotlight-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .spotlight-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .spotlight-title-row h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .spotlight-title-row h2 a {
+    color: var(--text-primary);
+  }
+
+  .spotlight-en {
+    margin-left: 6px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .spotlight-tagline {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--brand-primary);
+    font-weight: 600;
+  }
+
+  .spotlight-price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .spotlight-price strong {
+    font-size: 16px;
+    color: var(--brand-primary);
+  }
+
+  .spotlight-price span {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .spotlight-price code,
+  .home-row-coupon code,
+  .coupon-code-pill {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--brand-accent-soft);
+    color: var(--brand-primary);
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+
+  .spotlight-desc {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  .spotlight-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+  }
+
+  .spotlight-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .featured-pair {
+    margin-bottom: 6px;
+  }
+
+  .featured-mini-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .featured-mini-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .featured-mini-id {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .featured-mini-id h3 {
+    margin: 0 0 3px;
+    font-size: 16px;
+  }
+
+  .featured-mini-id h3 a {
+    color: var(--text-primary);
+  }
+
+  .featured-mini-en {
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .featured-mini-price {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--brand-primary);
+    text-align: right;
+  }
+
+  .featured-mini-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .featured-mini-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .featured-mini-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  /* Quick filter bar */
+  .home-quick-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .hq-chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: #ffffff;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .hq-chip:hover {
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+  }
+
+  .hq-chip.is-active {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #ffffff;
+  }
+
+  .home-row-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .home-row-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .home-row-title a {
+    color: var(--text-primary);
+  }
+
+  .home-row-en {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .home-row-desc {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .home-row-price {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--brand-primary);
+    white-space: nowrap;
+  }
+
+  .home-row-coupon {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .home-row-plan {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  .home-row-route {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* Sidebar */
+  .portal-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .promo-card {
+    background: linear-gradient(135deg, #0f2942 0%, #0f4c81 60%, #0284c7 100%);
+    color: #ffffff;
+    border-radius: var(--radius-md);
+    padding: 20px;
+  }
+
+  .promo-eyebrow {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: #bae6fd;
+  }
+
+  .promo-card h3 {
+    margin: 6px 0 8px;
+    font-size: 17px;
+  }
+
+  .promo-card p {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.86);
+    line-height: 1.6;
+  }
+
+  .btn-light {
+    background: #ffffff;
+    color: var(--brand-primary);
+    border-color: #ffffff;
+  }
+
+  .sidebar-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .sidebar-card-head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .sidebar-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand-primary);
+  }
+
+  .coupon-quick-list,
+  .sidebar-tool-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .coupon-quick-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    font-size: 13px;
+  }
+
+  .coupon-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .coupon-rank {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .sidebar-tool-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .logo-wall {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .logo-wall-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    color: var(--text-primary);
+  }
+
+  .logo-wall-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .logo-wall-info strong {
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .logo-wall-rank {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .logo-wall-info span {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .guide-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .guide-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .guide-date {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .guide-card h3 {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.45;
+  }
+
+  .guide-card h3 a {
+    color: var(--text-primary);
+  }
+
+  .guide-card p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    flex: 1;
+  }
+
+  .board-card {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .board-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .board-card-head h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .board-card-sub {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .board-empty {
+    margin: 4px 0;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-strong);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .board-mini-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+  }
+
+  .board-mini-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+
+  .board-rank {
+    width: 22px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .board-price {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .board-card-link {
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 1024px) {
+    .logo-wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 980px) {
+    .hero-grid,
+    .portal-layout {
+      grid-template-columns: 1fr;
+    }
+    .hero-main h1 {
+      font-size: 25px;
+    }
+    .spotlight-price {
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .logo-wall {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

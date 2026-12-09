@@ -1,0 +1,137 @@
+---
+import RankingLayout from '../../layouts/RankingLayout.astro';
+import AirportCard from '../../components/AirportCard.astro';
+import { getFixedOrderRankings } from '../../data/rankings';
+import { SITE_CONFIG } from '../../data/site';
+
+const allAirports = getFixedOrderRankings();
+---
+
+<RankingLayout
+  title="机场资料库 — 12 家机场品牌档案与基础参数查询 | 机场榜单"
+  description="浏览机场榜单收录的全部 12 家机场品牌资料，支持即时检索品牌名、线路类型、协议、客户端与优惠码。"
+  heading="机场品牌资料库"
+  subtitle="完整归档 12 家机场品牌简介、套餐表、线路协议、客户端兼容、服务规则与官方注册入口。"
+  canonicalPath="/airports/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '机场资料库', href: '/airports/' },
+  ]}
+>
+  <Fragment slot="hero-meta">
+    <a href="/rankings/" class="btn btn-secondary btn-sm">返回综合排行榜 →</a>
+  </Fragment>
+
+  <section class="dir-search-card card card-pad" id="directory">
+    <div class="dir-search-head">
+      <h2>品牌快速检索</h2>
+      <span class="tabular dir-count">
+        当前显示：<strong data-dir-count>{allAirports.length}</strong> / {allAirports.length} 家 · 更新：{SITE_CONFIG.lastUpdated}
+      </span>
+    </div>
+    <div class="dir-search-row">
+      <input
+        type="search"
+        id="dir-live-search"
+        placeholder="输入品牌名（如 边缘节点/极连云/光年梯）、线路（IPLC/IEPL）、协议或优惠码..."
+        aria-label="检索机场资料库"
+      />
+      <button type="button" class="btn btn-secondary" id="dir-live-clear">清空</button>
+    </div>
+  </section>
+
+  <div class="grid-3 dir-grid" id="dir-cards-grid">
+    {allAirports.map((airport) => (
+      <AirportCard airport={airport} />
+    ))}
+  </div>
+
+  <div class="empty-state" id="dir-empty-msg" hidden style="margin-top: 18px;">
+    <p class="empty-state-title">未找到匹配的机场品牌</p>
+    <p class="empty-state-desc">请尝试更换关键词或点击“清空”查看全部 12 家品牌档案。</p>
+  </div>
+</RankingLayout>
+
+<script>
+  const input = document.getElementById('dir-live-search') as HTMLInputElement | null;
+  const clearBtn = document.getElementById('dir-live-clear');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-airport-card]'));
+  const countEl = document.querySelector<HTMLElement>('[data-dir-count]');
+  const emptyMsg = document.getElementById('dir-empty-msg');
+
+  function applyFilter() {
+    const q = (input?.value || '').trim().toLowerCase();
+    let visible = 0;
+    cards.forEach((card) => {
+      const text = card.dataset.searchText || '';
+      const match = !q || text.includes(q);
+      card.style.display = match ? '' : 'none';
+      if (match) visible += 1;
+    });
+    if (countEl) countEl.textContent = String(visible);
+    if (emptyMsg) emptyMsg.hidden = visible > 0;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const initialQ = params.get('q');
+  if (initialQ && input) {
+    input.value = initialQ;
+    applyFilter();
+  }
+
+  input?.addEventListener('input', applyFilter);
+  clearBtn?.addEventListener('click', () => {
+    if (input) input.value = '';
+    applyFilter();
+  });
+</script>
+
+<style>
+  .dir-search-card {
+    margin-bottom: 20px;
+  }
+
+  .dir-search-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .dir-search-head h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .dir-count {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .dir-search-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .dir-search-row input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+  }
+
+  .dir-search-row input:focus {
+    outline: none;
+    border-color: var(--brand-accent);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+  }
+
+  .dir-grid {
+    margin-top: 16px;
+  }
+</style>

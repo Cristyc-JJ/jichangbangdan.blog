@@ -1,0 +1,128 @@
+---
+import { getCollection } from 'astro:content';
+import RankingLayout from '../../layouts/RankingLayout.astro';
+import MonthlyReportList from '../../components/MonthlyReportList.astro';
+import { SITE_CONFIG } from '../../data/site';
+
+const reportEntries = (await getCollection('reports', ({ data }) => data.status === 'published'))
+  .sort((a, b) => b.data.period.localeCompare(a.data.period))
+  .map((entry) => ({
+    slug: entry.id,
+    title: entry.data.title,
+    year: entry.data.year,
+    month: entry.data.month,
+    period: entry.data.period,
+    summary: entry.data.summary,
+    publishedAt: entry.data.publishedAt,
+    sampleCount: entry.data.sampleCount,
+    tags: entry.data.tags,
+  }));
+---
+
+<RankingLayout
+  title="机场月度报告 — 按年份与月份追踪排行榜与价格变化 | 机场榜单"
+  description="机场榜单月度报告归档中心，按年份和月份记录机场排行榜、排名变化、新增品牌、套餐价格变动、线路变化与风险记录。"
+  heading="机场月度报告"
+  subtitle="按年份和月份持续归档机场排行榜变化、新增品牌、套餐价格调整、线路资料变动与风险记录。"
+  canonicalPath="/monthly-reports/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '月度报告', href: '/monthly-reports/' },
+  ]}
+>
+  <Fragment slot="hero-meta">
+    <div class="hero-stat-pill">
+      <span>已发布报告</span>
+      <strong class="tabular">{reportEntries.length} 期</strong>
+    </div>
+    <div class="hero-stat-pill">
+      <span>最近更新</span>
+      <strong class="tabular">{SITE_CONFIG.lastUpdated}</strong>
+    </div>
+  </Fragment>
+
+  <section id="latest" class="report-section">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">ARCHIVE BY YEAR & MONTH</span>
+        <h2 class="section-title">月度报告归档</h2>
+      </div>
+    </div>
+    <MonthlyReportList reports={reportEntries} />
+  </section>
+
+  <section id="changes" class="report-section">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">REPORT STRUCTURE</span>
+        <h2 class="section-title">标准月度报告内容模块</h2>
+        <p class="section-desc">每份正式发布的月度报告都将具备独立 URL，并固定涵盖以下九项核验记录：</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      {[
+        { title: '本月排行榜', desc: '当月截止日期前的综合排名与核心参数汇总。' },
+        { title: '排名变化', desc: '对比上期月报的位次升降及主要变化原因。' },
+        { title: '新增品牌', desc: '当月新收录进入资料库与观察名单的机场品牌。' },
+        { title: '套餐变化', desc: '流量配额、周期规则、设备限制等套餐结构调整。' },
+        { title: '价格变化', desc: '月付门槛与主流档位套餐的价格涨跌记录。' },
+        { title: '品牌状态变化', desc: '品牌运营状态从正常、观察到异常的核验流转。' },
+        { title: '线路资料变化', desc: 'IPLC / IEPL / BGP / 中转等线路调整与节点变更。' },
+        { title: '风险记录', desc: '当月已核实依据的域名异常、停服或争议事项汇总。' },
+        { title: '月度总结', desc: '面向不同选购需求的阶段性观察结论与避坑提示。' },
+      ].map((mod, idx) => (
+        <div class="card card-pad mod-card">
+          <span class="mod-num tabular">{String(idx + 1).padStart(2, '0')}</span>
+          <h3>{mod.title}</h3>
+          <p>{mod.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</RankingLayout>
+
+<style>
+  .hero-stat-pill {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    min-width: 112px;
+  }
+
+  .hero-stat-pill span {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .hero-stat-pill strong {
+    font-size: 15px;
+    color: #ffffff;
+    margin-top: 2px;
+  }
+
+  .report-section {
+    margin-bottom: 32px;
+  }
+
+  .mod-card h3 {
+    margin: 6px 0 6px;
+    font-size: 15.5px;
+  }
+
+  .mod-card p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .mod-num {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--brand-accent);
+  }
+</style>
