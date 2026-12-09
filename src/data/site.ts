@@ -20,9 +20,9 @@ export const SITE_CONFIG = {
   tagline: '专业机场推荐、排行榜与品牌资料门户',
   description:
     '机场榜单（JICHANG BANGDAN）汇集 12 家机场品牌推荐、机场排行榜、套餐价格对比、线路与客户端资料、月度报告与风险观察，帮助用户快速查询并对比机场服务。',
-  // 开发阶段保持关闭索引，正式上线通过环境变量 PUBLIC_SITE_INDEXABLE=true 切换
-  indexable: import.meta.env.PUBLIC_SITE_INDEXABLE === 'true',
-  phase: 'Phase 02–03 · 12 家品牌与知识库已上线',
+  // 正式上线默认开启搜索引擎索引；如需在测试环境关闭可设 PUBLIC_SITE_INDEXABLE=false
+  indexable: import.meta.env.PUBLIC_SITE_INDEXABLE !== 'false',
+  phase: '正式版 · 持续更新',
   lastUpdated: '2026-12-09',
   contactEmail: 'contact@jichangbangdan.blog',
   locale: 'zh_CN',

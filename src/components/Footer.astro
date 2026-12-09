@@ -20,9 +20,8 @@ const currentYear = new Date().getFullYear();
         </p>
         <div class="footer-meta">
           <span class="badge badge-muted">{SITE_CONFIG.phase}</span>
-          <span class="badge badge-muted">
-            {SITE_CONFIG.indexable ? '生产索引已启用' : '开发环境 noindex'}
-          </span>
+          <a href="/sitemap.xml" class="badge badge-muted">Sitemap</a>
+          <a href="/rss.xml" class="badge badge-muted">RSS</a>
         </div>
       </div>
 

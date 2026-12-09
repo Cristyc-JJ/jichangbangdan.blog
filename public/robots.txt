@@ -1,4 +1,7 @@
-# Phase 01 开发环境配置：禁止搜索引擎抓取与索引
-# 正式上线切换索引时再更新为生产策略
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /404
+Disallow: /404.html
+
+Sitemap: https://jichangbangdan.blog/sitemap.xml
+Sitemap: https://jichangbangdan.blog/sitemap-index.xml
