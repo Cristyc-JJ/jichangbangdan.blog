@@ -388,8 +388,8 @@ export const AIRPORTS: AirportRecord[] = [
       beforeYouBuy:
         '品牌明确标注不提供退款服务且无免费试用；购买年付或高阶档位前建议先体验 ¥18 入门版月付，并确保所用客户端支持 VLESS / Hysteria2 协议。',
     },
-    registrationUrl: 'https://Rumors.gntaff.com/#/?code=5bgItxnH',
-    officialUrl: 'https://Rumors.gntaff.com/#/?code=5bgItxnH',
+    registrationUrl: 'https://gnt001.gntvipaff.cc/#/?code==5bgItxnH',
+    officialUrl: 'https://gnt001.gntvipaff.cc/#/?code==5bgItxnH',
     couponCode: 'GNT80',
     couponNote: '8 折优惠码（公开资料提及可与 1/2/3 年长周期折扣叠加，以结算页为准）',
     status: 'normal',

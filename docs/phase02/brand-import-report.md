@@ -31,7 +31,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 01 | 边缘节点 | `https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9` | HTTP 200 | 正常跳转至注册页 | 通过（`WWiIvxL9`） |
 | 02 | 极连云 | `https://vipmjj01.jlyvipaff.com/#/?code=Uc4Y2yl5` | HTTP 200 | 正常跳转至面板 | 通过（`Uc4Y2yl5`） |
-| 03 | 光年梯 | `https://Rumors.gntaff.com/#/?code=5bgItxnH` | HTTP 200 | 正常跳转至面板 | 通过（`5bgItxnH`） |
+| 03 | 光年梯 | `https://gnt001.gntvipaff.cc/#/?code==5bgItxnH` | HTTP 200 | 正常跳转至面板 | 已更新（`5bgItxnH`） |
 | 04 | 速界 | `https://wudaogang.speedworldaff.com/#/register?code=HOJbbjuY` | HTTP 200 | 正常跳转至注册页 | 通过（`HOJbbjuY`） |
 | 05 | 快狸 | `https://yj2081.kuailiaff.com/#/register?code=531W9eSU` | HTTP 200 | 正常跳转至注册页 | 通过（`531W9eSU`） |
 | 06 | 可信云 | `https://shadow_vps.kosingaff.com/#/register?code=R2ekQaIx` | HTTP 200 | 正常跳转至注册页 | 通过（`R2ekQaIx`） |
