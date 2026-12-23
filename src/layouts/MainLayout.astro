@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_CONFIG } from '../data/site';
+import { AIRPORTS } from '../data/airports';
 
 export interface BreadcrumbItem {
   name: string;
@@ -72,6 +73,10 @@ const allSchemas = [
   ...(breadcrumbSchema ? [breadcrumbSchema] : []),
   ...extraSchemas,
 ];
+
+const randomUrlGroups = AIRPORTS.map((airport) => airport.registrationUrls).filter(
+  (urls): urls is string[] => Array.isArray(urls) && urls.length > 1
+);
 ---
 
 <!doctype html>
@@ -135,6 +140,32 @@ const allSchemas = [
         });
       }
     </script>
+    {randomUrlGroups.length > 0 && (
+      <script is:inline define:vars={{ randomUrlGroups }}>
+        (() => {
+          const urlMap = new Map();
+          for (const group of randomUrlGroups) {
+            for (const url of group) {
+              urlMap.set(url, group);
+            }
+          }
+          const randomizeAnchor = (event) => {
+            const target = event.target;
+            if (!(target instanceof Element)) return;
+            const anchor = target.closest('a[href]');
+            if (!(anchor instanceof HTMLAnchorElement)) return;
+            const rawHref = anchor.getAttribute('href');
+            if (!rawHref) return;
+            const pool = urlMap.get(rawHref);
+            if (!pool || pool.length < 2) return;
+            const nextUrl = pool[Math.floor(Math.random() * pool.length)];
+            anchor.setAttribute('href', nextUrl);
+          };
+          document.addEventListener('click', randomizeAnchor, true);
+          document.addEventListener('auxclick', randomizeAnchor, true);
+        })();
+      </script>
+    )}
   </body>
 </html>
 

@@ -48,6 +48,7 @@ export interface AirportRecord {
   description: string;
   introduction: AirportIntroSections;
   registrationUrl: string;
+  registrationUrls?: string[];
   officialUrl: string;
   couponCode?: string;
   couponNote?: string;
@@ -131,8 +132,13 @@ export const AIRPORTS: AirportRecord[] = [
       beforeYouBuy:
         '暂不提供免费试用，且虚拟订阅服务无公开无理由退款承诺；优惠码 xk808 具有时效性，建议新用户先从单月「极界·标准套餐」入手确认本地网络适配情况后再考虑长周期方案。',
     },
-    registrationUrl: 'https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9',
-    officialUrl: 'https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    registrationUrl: 'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    registrationUrls: [
+      'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    ],
+    officialUrl: 'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
     couponCode: 'xk808',
     couponNote: '8 折优惠码（适用月付标准套餐等档位，以结算页实时生效为准）',
     status: 'normal',

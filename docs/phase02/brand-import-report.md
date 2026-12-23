@@ -29,7 +29,7 @@
 
 | 顺位 | 品牌 | 配置注册链接 | 入口状态 | 跳转面板 | 邀请码自动预填 |
 | --- | --- | --- | --- | --- | --- |
-| 01 | 边缘节点 | `https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9` | HTTP 200 | 正常跳转至注册页 | 通过（`WWiIvxL9`） |
+| 01 | 边缘节点 | `https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9`（随机池：`vip02` / `vip03` / `vip01`） | 已配置 | 三域名随机跳转注册页 | 统一使用 `WWiIvxL9` |
 | 02 | 极连云 | `https://vipmjj01.jlyvipaff.com/#/?code=Uc4Y2yl5` | HTTP 200 | 正常跳转至面板 | 通过（`Uc4Y2yl5`） |
 | 03 | 光年梯 | `https://gnt001.gntvipaff.cc/#/?code==5bgItxnH` | HTTP 200 | 正常跳转至面板 | 已更新（`5bgItxnH`） |
 | 04 | 速界 | `https://wudaogang.speedworldaff.com/#/register?code=HOJbbjuY` | HTTP 200 | 正常跳转至注册页 | 通过（`HOJbbjuY`） |
